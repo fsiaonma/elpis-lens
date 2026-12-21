@@ -3,13 +3,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import type { ReplayAttempt, Signal } from '../contracts/types';
+import type { Perception, ReplayAttempt, Signal } from '../contracts/types';
 import { verificationOf } from '../pipeline/findings';
 import { groupSignals } from '../runtime/format';
 import { list, oneOf, requireText, text } from '../runtime/skill-helpers';
 import { clampBudget, configureSettings, settings } from '../settings';
 import { readSource, resolveSourceRoot, searchSource, SourceAccessError } from '../source/source';
-import { assertSafeId, fingerprintOf, productKeyOf, secretStore, sessionStore } from '../store/stores';
+import { verificationWall } from '../runtime/experience-runtime';
+import { assertSafeId, browserStateStore, fingerprintOf, productKeyOf, secretStore, sessionStore } from '../store/stores';
 
 let tmp = '';
 before(() => {
@@ -135,5 +136,26 @@ describe('local source access', () => {
     assert.throws(() => readSource(root, '../../outside/secret.js'), SourceAccessError);
     assert.throws(() => readSource(root, '.env'), SourceAccessError);
     assert.throws(() => readSource(root, 'link/secret.js'), SourceAccessError);
+  });
+});
+
+describe('human takeover', () => {
+  const page = (title: string, visibleText: string, dialogs: string[] = []) => ({ title, visibleText, dialogs }) as unknown as Perception;
+
+  it('recognises a verification page, and only that', () => {
+    assert.ok(verificationWall(page('验证码中间页', '')));
+    assert.ok(verificationWall(page('首页', '请完成下列验证后继续')));
+    assert.ok(verificationWall(page('Shop', '', ['Verify you are human'])));
+    // an ordinary form that asks for an SMS code is for the agent to judge, not a wall
+    assert.equal(verificationWall(page('报名', '手机号 验证码 获取验证码 提交')), null);
+    assert.equal(verificationWall(page('夏日嘉年华', '完成答题赢取优惠券')), null);
+  });
+
+  it('keeps one login state file per site', () => {
+    const a = browserStateStore.file('https://www.example.com/a');
+    assert.equal(a, browserStateStore.file('https://m.example.com/b?x=1'));
+    assert.notEqual(a, browserStateStore.file('https://example.org/'));
+    assert.ok(a.startsWith(path.join(settings().dataDir, 'browser')));
+    assert.equal(browserStateStore.has('not a url'), false);
   });
 });

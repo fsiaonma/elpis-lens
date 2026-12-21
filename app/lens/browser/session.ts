@@ -8,6 +8,7 @@ import type {
   Box,
   ConsoleRecord,
   DeviceKind,
+  HumanInput,
   NetworkRecord,
   PerceivedElement,
   Perception,
@@ -92,7 +93,7 @@ export interface BrowserSessionOptions {
   secrets?: Record<string, string>;
   /**
    * 已保存的登录态文件（Playwright storageState：cookie 和 localStorage）。
-   * 由 `npm run browser:login` 生成；文件存在时，新建的浏览器上下文会带上它。
+   * 人工接管结束时写入；文件存在时，新建的浏览器上下文会带上它。
    */
   storageStatePath?: string;
   /** 实时画面回调 */
@@ -126,6 +127,9 @@ const DESKTOP = {
   isMobile: false,
   hasTouch: false,
 };
+
+/** 接管时允许转发的功能键；可打印字符走 insertText */
+const HUMAN_KEYS = new Set(['Enter', 'Backspace', 'Delete', 'Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
 
 const MAX_NETWORK = 800;
 const MAX_CONSOLE = 300;
@@ -175,6 +179,9 @@ export class BrowserSession {
   private networkTotal = 0;
   private consoleTotal = 0;
   private secretsValues: string[];
+  /** 人工接管中：使用者在操作页面，放开「不离开站点」的限制（登录常常要跳到统一登录域名） */
+  humanControl = false;
+  private touchDown = false;
 
   constructor(private readonly options: BrowserSessionOptions) {
     this.secretsValues = Object.values(options.secrets ?? {}).filter((value) => value && value.length >= 3);
@@ -236,6 +243,7 @@ export class BrowserSession {
         }
         if (
           !this.options.allowOffsite &&
+          !this.humanControl &&
           request.isNavigationRequest() &&
           request.frame() === this.page?.mainFrame() &&
           !sameSite(url, this.options.origin)
@@ -452,6 +460,69 @@ export class BrowserSession {
       this.options.onFrame(buffer.toString('base64'), { w: viewport.width, h: viewport.height });
     } catch {
       /* 页面正在跳转，下次再试 */
+    }
+  }
+
+  /* ───────────── 人工接管 ───────────── */
+
+  /**
+   * 把使用者的一次输入送进页面。只在人工接管期间由运行时调用。
+   * 这里不记录任何内容：使用者可能正在输入密码或验证码。
+   */
+  async human(input: HumanInput): Promise<void> {
+    return this.enqueue(async () => {
+      const page = this.requirePage();
+      const viewport = page.viewportSize() ?? { width: 1280, height: 800 };
+      const clamp = (value: number, max: number) => Math.min(Math.max(Math.round(Number(value) || 0), 0), max - 1);
+      switch (input.type) {
+        case 'down':
+        case 'move':
+        case 'up': {
+          const x = clamp(input.x, viewport.width);
+          const y = clamp(input.y, viewport.height);
+          if (this.options.device === 'mobile') {
+            // 移动端页面（包括滑块验证）监听的是触摸事件
+            if (input.type === 'move' && !this.touchDown) return;
+            const cdp = this.cdp ?? (this.cdp = await page.context().newCDPSession(page));
+            const type = input.type === 'down' ? 'touchStart' : input.type === 'move' ? 'touchMove' : 'touchEnd';
+            await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: input.type === 'up' ? [] : [{ x, y }] });
+            this.touchDown = input.type !== 'up';
+          } else {
+            await page.mouse.move(x, y);
+            if (input.type === 'down') await page.mouse.down();
+            if (input.type === 'up') await page.mouse.up();
+          }
+          return;
+        }
+        case 'wheel': {
+          await page.mouse.move(clamp(input.x, viewport.width), clamp(input.y, viewport.height));
+          await page.mouse.wheel(0, Math.min(Math.max(Number(input.dy) || 0, -2000), 2000));
+          return;
+        }
+        case 'text':
+          await page.keyboard.insertText(String(input.text ?? '').slice(0, 500));
+          return;
+        case 'key':
+          if (HUMAN_KEYS.has(input.key)) await page.keyboard.press(input.key);
+          return;
+        default:
+          return;
+      }
+    });
+  }
+
+  /** 把当前的 cookie 和 localStorage 存成登录态文件（权限 0600）。 */
+  async saveState(file: string): Promise<boolean> {
+    if (!this.context || this.closed) return false;
+    try {
+      fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+      const state = await this.context.storageState();
+      const tmp = `${file}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(state), { mode: 0o600 });
+      fs.renameSync(tmp, file);
+      return true;
+    } catch {
+      return false;
     }
   }
 

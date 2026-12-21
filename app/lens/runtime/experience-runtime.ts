@@ -4,6 +4,8 @@ import type {
   ExperienceNote,
   ExperienceTask,
   Finding,
+  Handoff,
+  HumanInput,
   IssueCandidate,
   JourneyStep,
   Perception,
@@ -15,7 +17,7 @@ import type {
   Suggestion,
 } from '../contracts/types';
 import { L, settings } from '../settings';
-import { browserStatePath, fingerprintOf, secretStore, sessionStore } from '../store/stores';
+import { browserStateStore, fingerprintOf, secretStore, sessionStore } from '../store/stores';
 import { describeAction, formatOutcome, formatPerception, signalLabel } from './format';
 
 /**
@@ -33,6 +35,22 @@ export type RuntimeEvent =
   | { type: 'done'; data: { status: Session['status'] } };
 
 export type RuntimeListener = (event: RuntimeEvent) => void;
+
+export type HandoffResult = 'resumed' | 'timeout' | 'stopped';
+
+const WALL_TITLE = /验证码中间页|安全验证|人机验证|滑块验证|captcha|just a moment|security check|verify (you are|you're) (a )?human/i;
+const WALL_TEXT = /请完成(下列|以下|下方|安全)?验证|完成验证后继续|拖动(下方|左侧)?滑块|向右(拖动|滑动)(滑块|完成)|按住(左边|下方)?(按钮|滑块)|verify (you are|you're) (a )?human|i'?m not a robot/i;
+
+/**
+ * 页面是不是被验证码或人机验证挡住了。只认明确的验证页文案，
+ * 普通页面里出现「验证码」输入框不算。需不需要登录由智能体判断。
+ */
+export function verificationWall(perception: Perception): string | null {
+  if (WALL_TITLE.test(perception.title)) return perception.title.slice(0, 40);
+  const text = [...perception.dialogs, perception.visibleText.slice(0, 1200)].join('\n');
+  const hit = WALL_TEXT.exec(text);
+  return hit ? hit[0].slice(0, 40) : null;
+}
 
 export class BudgetExhausted extends Error {
   constructor(message: string) {
@@ -194,8 +212,9 @@ export class ExperienceRuntime {
 
   /* ───────────── 预算 ───────────── */
 
+  /** 已用时间。人工接管期间不计时。 */
   usedMinutes(): number {
-    return (Date.now() - this.startedAt) / 60000;
+    return (Date.now() - this.startedAt - this.pausedMs()) / 60000;
   }
 
   /** 预算用完时返回原因，否则返回 null。 */
@@ -236,6 +255,163 @@ export class ExperienceRuntime {
     this.touch();
   }
 
+  /* ───────────── 人工接管 ───────────── */
+
+  private handoffWait?: { promise: Promise<HandoffResult>; finish: (result: HandoffResult) => void; timer?: NodeJS.Timeout; inputs: number };
+  private pausedTotalMs = 0;
+  private handoffRequests = 0;
+  /** 上一次请求接管时没有人来：之后不再请求，免得无人值守的体验反复空等 */
+  private handoffUnattended = false;
+
+  /** 接管累计占用的时间，预算和单轮超时都要扣掉它。 */
+  pausedMs(): number {
+    return this.pausedTotalMs + (this.session.handoff ? Date.now() - this.session.handoff.since : 0);
+  }
+
+  /** 智能体或程序还能不能请求接管。使用者主动接管不受这个限制。 */
+  private canAskHuman(): boolean {
+    return this.session.mode === 'explore' && !this.handoffUnattended && this.handoffRequests < settings().handoff.maxRequests;
+  }
+
+  /**
+   * 开始人工接管：智能体停在下一次浏览器操作之前，页面交给使用者。
+   * 返回的 Promise 在使用者点「继续」、超时或会话被停止时结束。
+   */
+  beginHandoff(by: Handoff['by'], reason: string): Promise<HandoffResult> {
+    if (this.handoffWait) return this.handoffWait.promise;
+    const config = settings().handoff;
+    const since = Date.now();
+    const limit = since + config.maxMinutes * 60000;
+    if (by !== 'user') this.handoffRequests += 1;
+    this.session.handoff = { by, reason: reason.slice(0, 200), since, deadline: since + (by === 'user' ? config.maxMinutes : config.waitMinutes) * 60000 };
+    if (this.browser) this.browser.humanControl = true;
+
+    let settle!: (result: HandoffResult) => void;
+    const promise = new Promise<HandoffResult>((resolve) => (settle = resolve));
+    const onAbort = () => wait.finish('stopped');
+    const wait: NonNullable<ExperienceRuntime['handoffWait']> = {
+      promise,
+      inputs: 0,
+      finish: (result) => {
+        if (this.handoffWait !== wait) return;
+        if (wait.timer) clearTimeout(wait.timer);
+        this.stop.signal.removeEventListener('abort', onAbort);
+        this.kill.signal.removeEventListener('abort', onAbort);
+        this.handoffWait = undefined;
+        this.pausedTotalMs += Date.now() - since;
+        this.session.handoff = undefined;
+        if (this.browser) this.browser.humanControl = false;
+        if (result === 'timeout' && wait.inputs === 0 && by !== 'user') {
+          this.handoffUnattended = true;
+          const note = L(`页面需要人工操作（${reason.slice(0, 80)}），但没有人接管，这之后的内容没有体验到。`, `The page needed a person (${reason.slice(0, 80)}), but nobody took over; what lies behind it was not experienced.`);
+          if (!this.session.boundaries.includes(note)) this.session.boundaries.push(note);
+        }
+        this.log({
+          type: 'system',
+          level: result === 'resumed' ? 'info' : 'warn',
+          text:
+            result === 'resumed'
+              ? L('人工操作完成，智能体继续体验', 'The person is done; the agent continues')
+              : result === 'timeout'
+                ? L('等待人工操作超时，智能体继续体验', 'Timed out waiting for a person; the agent continues')
+                : L('人工接管随会话停止而结束', 'The takeover ended with the session'),
+        });
+        this.flush();
+        settle(result);
+      },
+    };
+    const arm = () => {
+      if (wait.timer) clearTimeout(wait.timer);
+      wait.timer = setTimeout(() => void this.endHandoff('timeout'), Math.max(0, (this.session.handoff?.deadline ?? since) - Date.now()));
+    };
+    this.handoffWait = wait;
+    arm();
+    this.stop.signal.addEventListener('abort', onAbort, { once: true });
+    this.kill.signal.addEventListener('abort', onAbort, { once: true });
+    // 有人在操作就顺延等待时间，但不超过单次接管的上限
+    this.extendHandoff = () => {
+      const handoff = this.session.handoff;
+      if (!handoff || this.handoffWait !== wait) return;
+      const next = Math.min(limit, Date.now() + config.waitMinutes * 60000);
+      if (next - handoff.deadline < 20000) return;
+      handoff.deadline = next;
+      arm();
+      this.touch();
+    };
+    this.log({
+      type: 'guard',
+      level: 'warn',
+      text:
+        by === 'user'
+          ? L('使用者接管了页面，智能体已暂停', 'A person took over the page; the agent is paused')
+          : L(`需要人工操作：${reason.slice(0, 160)}。请在实时画面里直接操作页面，完成后点「继续」。`, `A person is needed: ${reason.slice(0, 160)}. Operate the page in the live view, then press Continue.`),
+    });
+    this.flush();
+    return promise;
+  }
+
+  private extendHandoff: () => void = () => undefined;
+
+  /** 结束接管。有过人工操作时，把登录态存下来，这个站点之后的体验和重放直接带上。 */
+  async endHandoff(result: HandoffResult): Promise<void> {
+    const wait = this.handoffWait;
+    if (!wait) return;
+    if (wait.inputs > 0 && result !== 'stopped' && this.browser && !this.browser.isClosed) {
+      const saved = await this.browser.saveState(browserStateStore.file(this.session.input.url));
+      if (saved) this.log({ type: 'system', text: L('已保存这个站点的登录态，之后的体验和重放会直接带上', 'Saved the login state for this site; later sessions and replays start with it') });
+    }
+    wait.finish(result);
+  }
+
+  /** 使用者在接管期间的输入。不记录内容。 */
+  async humanInput(inputs: HumanInput[]): Promise<void> {
+    const wait = this.handoffWait;
+    if (!wait || !this.browser || this.browser.isClosed) throw new Error(L('现在不在人工接管中', 'No takeover is in progress'));
+    wait.inputs += inputs.length;
+    this.extendHandoff();
+    for (const input of inputs.slice(0, 200)) await this.browser.human(input);
+  }
+
+  /** 智能体的每次浏览器操作之前：接管还没结束就等着。 */
+  private async gate(): Promise<void> {
+    if (this.handoffWait) await this.handoffWait.promise;
+  }
+
+  /** 接管结束后，告诉智能体发生了什么、页面现在是什么样。 */
+  private async afterHandoff(result: HandoffResult): Promise<string> {
+    this.assertActive();
+    const browser = await this.ensureBrowser();
+    const perception = await browser.observe();
+    this.lastPerception = perception;
+    this.noteInjection(perception);
+    this.repeats.clear();
+    const head =
+      result === 'resumed'
+        ? L(
+            '使用者已经亲自在页面上完成了操作（例如登录或通过验证）。不要询问、猜测或记录他输入了什么。请从下面的页面继续你的任务。',
+            'A person has operated the page directly (for example signed in or passed a verification). Do not ask about, guess or record what they entered. Continue your task from the page below.',
+          )
+        : L(
+            '没有人来操作。把这里当作走不下去的地方：用 note_experience 记一条观察说明这之后没有体验到，然后去体验不需要它的部分，或调用 complete_task（blocked）。不要再请求人工操作。',
+            'Nobody took over. Treat this as a dead end: record with note_experience that what lies behind it was not experienced, then continue with parts that do not need it, or call complete_task (blocked). Do not ask for a person again.',
+          );
+    return [head, '', `${L('当前页面', 'Current page')}:`, formatPerception(perception, { full: true, visits: this.stateVisits.get(perception.stateId) ?? 1 }), '', this.budgetLine()].join('\n');
+  }
+
+  /** 智能体请求人工操作（登录、验证码等它自己过不去的地方）。不消耗操作步数。 */
+  async askHuman(reason: string): Promise<string> {
+    this.assertActive();
+    await this.gate();
+    if (!this.canAskHuman()) {
+      return L(
+        '现在不能请求人工操作（没有人在看，或请求次数已用完）。把这里当作走不下去的地方：记一条观察，然后继续别的，或调用 complete_task（blocked）。',
+        'A person cannot be asked now (nobody is watching, or the requests are used up). Treat this as a dead end: record a note, then continue elsewhere or call complete_task (blocked).',
+      );
+    }
+    await this.ensureBrowser();
+    return this.afterHandoff(await this.beginHandoff('agent', reason));
+  }
+
   /* ───────────── 浏览器 ───────────── */
 
   private browserOptions(source: 'live' | 'replay') {
@@ -249,7 +425,7 @@ export class ExperienceRuntime {
       guard: { allowPrivate: config.security.allowPrivate, allowedHosts: config.security.allowedHosts },
       shotsDir: sessionStore.shotsDir(this.session.id),
       secrets: input.hasCredentials ? secretStore.load(this.session.productKey) : undefined,
-      storageStatePath: browserStatePath(),
+      storageStatePath: browserStateStore.file(input.url),
       allowOffsite: config.security.allowOffsite,
       actionTimeoutMs: config.browser.actionTimeoutMs,
       navigationTimeoutMs: config.browser.navigationTimeoutMs,
@@ -265,6 +441,7 @@ export class ExperienceRuntime {
     if (this.browser && !this.browser.isClosed) return this.browser;
     const browser = new BrowserSession(this.browserOptions('live'));
     await browser.start();
+    browser.humanControl = Boolean(this.session.handoff);
     this.browser = browser;
     return browser;
   }
@@ -276,6 +453,8 @@ export class ExperienceRuntime {
 
   /** 观察当前页面，不产生旅程步骤。 */
   async observe(): Promise<string> {
+    this.assertActive();
+    await this.gate();
     this.assertActive();
     const browser = await this.ensureBrowser();
     const perception = await browser.observe();
@@ -312,6 +491,8 @@ export class ExperienceRuntime {
    * 预算用完、重复无效操作时抛错，错误信息会回填给模型。
    */
   async perform(request: ActionRequest, reason?: string): Promise<string> {
+    this.assertActive();
+    await this.gate();
     this.assertActive();
     const exhausted = this.budgetExhausted();
     if (exhausted) {
@@ -387,6 +568,13 @@ export class ExperienceRuntime {
 
     if (!step.outcome.blocked && !step.outcome.error && !step.outcome.stateChanged && !step.outcome.urlChanged && request.kind !== 'scroll') {
       this.repeats.set(loopKey, (this.repeats.get(loopKey) ?? 0) + 1);
+    }
+
+    // 操作之后停在验证页上：智能体过不去，交给人
+    const wall = verificationWall(result.perception);
+    if (wall && this.canAskHuman()) {
+      const handed = await this.afterHandoff(await this.beginHandoff('program', L(`页面出现了验证（${wall}）`, `the page shows a verification (${wall})`)));
+      return [`${L('步骤', 'Step')} ${step.id}: ${describeAction(step.action)}`, L(`页面出现了验证（${wall}），程序已请人工处理。`, `The page showed a verification (${wall}); the program asked a person to handle it.`), '', handed].join('\n');
     }
 
     const visits = this.stateVisits.get(result.perception.stateId) ?? 1;

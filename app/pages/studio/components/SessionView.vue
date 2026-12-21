@@ -38,6 +38,9 @@
             <button type="button" role="tab" :aria-selected="view === 'report'" :class="{ 'is-on': view === 'report' }" :disabled="!session.report" @click="view = 'report'">{{ t('报告', 'Report') }}</button>
           </div>
           <button class="btn btn--s" type="button" @click="traceOpen = true">Trace</button>
+          <button v-if="canTakeover" class="btn btn--s" type="button" :disabled="takingOver" :title="t('暂停智能体，由你亲自操作页面（登录、验证码等）', 'Pause the agent and operate the page yourself (login, verification…)')" @click="takeover">
+            {{ t('接管', 'Take over') }}
+          </button>
           <button v-if="running" class="btn btn--s btn--danger" type="button" :disabled="stopping" @click="stop">
             {{ stopRequested ? t('立即终止', 'Terminate') : t('停止', 'Stop') }}
           </button>
@@ -212,7 +215,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { fetchEvents, fetchSession, openStream, stopSession } from '../lib/api';
+import { fetchEvents, fetchSession, openStream, stopSession, takeoverSession } from '../lib/api';
 import {
   agentLabel,
   basisLabel,
@@ -363,6 +366,33 @@ async function resumed() {
   await refresh();
   connect();
 }
+
+/* Human takeover: available while the agent is browsing. */
+const takingOver = ref(false);
+const canTakeover = computed(() => {
+  const s = session.value;
+  if (!running.value || s.handoff || s.mode !== 'explore') return false;
+  return s.steps.length > 0 && s.phases.some((phase) => ['understand', 'plan', 'explore'].includes(phase.key) && phase.status === 'running');
+});
+async function takeover() {
+  takingOver.value = true;
+  try {
+    session.value = await takeoverSession(props.sessionId);
+  } catch (error) {
+    addEvent({ id: `local-${Date.now()}`, at: Date.now(), phase: 'system', type: 'error', text: error.message, level: 'error' });
+  } finally {
+    takingOver.value = false;
+  }
+}
+// When the agent asks for a person, bring the live picture to the front.
+watch(
+  () => session.value?.handoff?.since,
+  (since) => {
+    if (!since) return;
+    view.value = 'live';
+    selectedStepId.value = '';
+  },
+);
 
 async function stop() {
   stopping.value = true;

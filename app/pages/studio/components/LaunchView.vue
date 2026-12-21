@@ -69,7 +69,7 @@
             class="pill"
             :class="{ 'is-on': more || contextCount > 0 }"
             :aria-expanded="more"
-            :title="t('可选：目标、用户、PRD、重点场景、源码、测试账号', 'Optional: goals, audience, PRD, focus, source, test account')"
+            :title="t('可选：目标、用户、PRD、重点场景、源码', 'Optional: goals, audience, PRD, focus, source')"
             @click="more = !more"
           >
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
@@ -128,14 +128,6 @@
           <span>{{ t('Git 仓库地址', 'Git repository') }}<em>{{ t('仅作背景记录，不会拉取', 'recorded as context; not fetched') }}</em></span>
           <input v-model.trim="form.repoUrl" type="text" maxlength="300" />
         </label>
-        <label class="field">
-          <span>{{ t('测试账号', 'Test account') }}<em>{{ t('隔离存储，不进入日志和报告', 'stored in isolation; never logged or reported') }}</em></span>
-          <input v-model="form.username" type="text" autocomplete="off" :placeholder="t('用户名 / 手机号', 'Username / phone')" />
-        </label>
-        <label class="field">
-          <span>{{ t('测试密码', 'Test password') }}</span>
-          <input v-model="form.password" type="password" autocomplete="new-password" />
-        </label>
       </div>
 
       <nav v-if="sessions.length" class="launch__recent" :aria-label="t('最近的体验', 'Recent sessions')">
@@ -192,8 +184,6 @@ const form = reactive({
   designNotes: '',
   sourcePath: '',
   repoUrl: '',
-  username: '',
-  password: '',
 });
 const more = ref(false);
 const showAll = ref(false);
@@ -243,7 +233,7 @@ const scopeNote = computed(
 
 // How many optional context fields are filled, shown on the collapsed button.
 const contextCount = computed(
-  () => [form.projectName, form.audience, form.goal, form.focus, form.prd, form.designNotes, form.sourcePath, form.repoUrl, form.username, form.password].filter((value) => String(value).trim()).length,
+  () => [form.projectName, form.audience, form.goal, form.focus, form.prd, form.designNotes, form.sourcePath, form.repoUrl].filter((value) => String(value).trim()).length,
 );
 
 const recent = computed(() => sessions.value.slice(0, 4));
@@ -270,9 +260,6 @@ async function start() {
   error.value = '';
   starting.value = true;
   try {
-    const credentials = {};
-    if (form.username) credentials.username = form.username;
-    if (form.password) credentials.password = form.password;
     const session = await startSession({
       url: form.url,
       scope: form.scope,
@@ -285,10 +272,8 @@ async function start() {
       designNotes: form.designNotes,
       sourcePath: form.sourcePath,
       repoUrl: form.repoUrl,
-      credentials,
       budget: { maxSteps: form.maxSteps },
     });
-    form.password = '';
     location.hash = `#/s/${session.id}`;
   } catch (err) {
     error.value = err.message;

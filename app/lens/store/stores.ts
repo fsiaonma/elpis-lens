@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { ActivityEvent, ProductMemory, Session } from '../contracts/types';
+import { siteOf } from '../security/url-guard';
 import { settings } from '../settings';
 
 /**
@@ -13,7 +14,7 @@ import { settings } from '../settings';
  *   data/sessions/<id>/shots/*.jpg    截图
  *   data/memory/<productKey>.json     产品的长期认知
  *   data/secrets/<productKey>.json    测试账号（权限 0600，不进会话、不进日志）
- *   data/browser/state.json           已保存的登录态（npm run browser:login 生成，权限 0600）
+ *   data/browser/<站点主域>.json      人工接管后保存的登录态（权限 0600）
  *   data/trace、data/threads          Elpis 的 Trace 与对话线程
  */
 
@@ -197,13 +198,26 @@ export const secretStore = {
 /* ───────────── 登录态 ───────────── */
 
 /**
- * 已保存的浏览器登录态（cookie 和 localStorage）。由 `npm run browser:login` 写入，
- * 体验和重放新建浏览器上下文时读取。路径要和 scripts/login.js 保持一致。
+ * 某个站点的登录态（cookie 和 localStorage），按主域名分文件存放。
+ * 使用者在人工接管里登录后写入；之后这个站点的体验和重放新建浏览器上下文时读取。
  */
-export function browserStatePath(): string {
-  return path.join(settings().dataDir, 'browser', 'state.json');
-}
-
-export function hasBrowserState(): boolean {
-  return fs.existsSync(browserStatePath());
-}
+export const browserStateStore = {
+  file(url: string): string {
+    const site = siteOf(new URL(url).hostname).replace(/[^a-z0-9.-]/g, '_') || 'site';
+    return path.join(settings().dataDir, 'browser', `${site}.json`);
+  },
+  has(url: string): boolean {
+    try {
+      return fs.existsSync(this.file(url));
+    } catch {
+      return false;
+    }
+  },
+  remove(url: string): void {
+    try {
+      fs.rmSync(this.file(url), { force: true });
+    } catch {
+      /* 地址无效时没有可删的文件 */
+    }
+  },
+};

@@ -30,6 +30,7 @@ export const BROWSER_TOOL_NAMES = [
   'browser_back',
   'browser_navigate',
   'browser_wait',
+  'browser_ask_human',
 ] as const;
 
 @Injectable()
@@ -174,6 +175,23 @@ export class BrowserToolsService implements OnApplicationBootstrap {
         execute: async (input) => {
           const { ms, reason: why } = input as { ms: number; reason?: string };
           return text(await runtimeFromScope().perform({ kind: 'wait', ms }, why));
+        },
+      },
+      {
+        name: 'browser_ask_human',
+        description:
+          '请正在观看的人亲自操作页面。只在你自己过不去的地方使用：必须登录才能继续而你没有可用的测试账号、扫码登录、短信验证码、图形或滑块验证。调用后你会暂停，等他操作完成，然后收到操作后的页面。不消耗操作步数。不要用它来代替你自己能完成的点击和填写。',
+        source: 'builtin',
+        inputSchema: {
+          type: 'object',
+          properties: { reason: { type: 'string', maxLength: 160, description: '需要他做什么，一句话，例如「页面要求登录后才能查看订单，请登录」' } },
+          required: ['reason'],
+          additionalProperties: false,
+        },
+        result: RESULT,
+        execute: async (input) => {
+          const { reason: why } = input as { reason: string };
+          return text(await runtimeFromScope().askHuman(String(why || '').trim() || L('页面需要人工操作', 'The page needs a person')));
         },
       },
     ];

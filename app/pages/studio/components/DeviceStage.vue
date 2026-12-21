@@ -5,9 +5,20 @@
       <div class="stage__glow"></div>
       <div class="stage__rig">
         <div v-for="(layer, index) in trail" :key="layer.id" class="trail" :class="[`trail--${index + 1}`, { 'is-desktop': desktop }]" :style="{ backgroundImage: `url(${shotUrl(session.id, layer.shot)})` }"></div>
-        <div class="device" :class="{ 'is-desktop': desktop, 'is-replay': mode !== 'live' }">
-          <div class="device__screen">
-            <img v-if="imageSrc" class="device__img" :src="imageSrc" :alt="caption.title" />
+        <div class="device" :class="{ 'is-desktop': desktop, 'is-replay': mode !== 'live', 'is-handoff': controlling }">
+          <div
+            ref="screen"
+            class="device__screen"
+            :tabindex="controlling ? 0 : -1"
+            @pointerdown="onPointer('down', $event)"
+            @pointermove="onPointer('move', $event)"
+            @pointerup="onPointer('up', $event)"
+            @pointercancel="onPointer('up', $event)"
+            @wheel="onWheel"
+            @keydown="onKey"
+            @paste="onPaste"
+          >
+            <img v-if="imageSrc" class="device__img" :src="imageSrc" :alt="caption.title" draggable="false" />
             <div v-else class="device__placeholder">
               {{ running ? t('正在启动浏览器…', 'Starting the browser…') : t('这次体验没有留下页面画面', 'No page image was captured') }}
             </div>
@@ -15,7 +26,7 @@
             <span class="device__badge" :class="{ 'is-live': mode === 'live', 'is-replay': mode !== 'live' }">
               <i></i>{{ badge }}
             </span>
-            <div v-if="mode === 'live' && perceiving && !calm" class="device__scan"></div>
+            <div v-if="mode === 'live' && perceiving && !calm && !handoff" class="device__scan"></div>
 
             <div class="device__overlay">
               <template v-if="mode === 'step'">
@@ -28,6 +39,19 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div v-if="handoff" class="handoff" role="alert">
+      <div class="handoff__text">
+        <b>{{ t('轮到你了', 'Your turn') }}</b>
+        <span>{{ handoffText }}</span>
+        <small>{{ t('直接在上面的画面里点击、拖动、输入。输入的内容不会被记录。', 'Click, drag and type directly in the picture above. What you type is not recorded.') }}{{ remaining ? t(` 还有 ${remaining} 无操作将自动继续。`, ` Continues by itself after ${remaining} without input.`) : '' }}</small>
+      </div>
+      <form class="handoff__type" @submit.prevent="sendText">
+        <input v-model="typed" type="text" autocomplete="off" :placeholder="t('中文或验证码可以在这里输入后发送', 'Type here and send (for IME text or codes)')" :aria-label="t('发送文字到页面', 'Send text to the page')" />
+        <button class="btn btn--s" type="submit" :disabled="!typed">{{ t('发送', 'Send') }}</button>
+      </form>
+      <button class="btn btn--primary" type="button" :disabled="resuming" @click="resume">{{ t('我操作完了，继续', 'Done, continue') }}</button>
     </div>
 
     <div class="stage__caption" aria-live="polite">
@@ -73,7 +97,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import { shotUrl } from '../lib/api';
+import { resumeSession, sendInputs, shotUrl } from '../lib/api';
 import { agentLabel, clip, describeAction, phaseLabel, signalLabel } from '../lib/format';
 import { reducedMotion, t } from '../lib/i18n';
 import { boxStyle, centerStyle } from '../lib/session';
@@ -179,6 +203,9 @@ const caption = computed(() => {
           : step.reason || '';
     return { who: t(`第 ${step.index} 步`, `Step ${step.index}`), title: describeAction(step.action), sub: clip(result, 140) };
   }
+  if (handoff.value) {
+    return { who: t('人工接管', 'Takeover'), title: t('智能体已暂停，等你操作完成', 'The agent is paused until you are done'), sub: '' };
+  }
   if (props.running) {
     const event = props.lastEvent;
     const phase = props.session.phases.find((item) => item.status === 'running');
@@ -195,6 +222,142 @@ const caption = computed(() => {
     sub: t('拖动下方的步骤条回看每一步', 'Use the step bar below to revisit each step'),
   };
 });
+
+/* ───────────── Human takeover ─────────────
+ * While session.handoff is set the agent is paused and the live picture accepts
+ * input: pointer, wheel and keyboard events are forwarded to the real page. */
+const handoff = computed(() => (props.running ? props.session.handoff : null));
+const controlling = computed(() => !!handoff.value && mode.value === 'live');
+const handoffText = computed(() => {
+  const h = handoff.value;
+  if (!h) return '';
+  if (h.by === 'user') return t('你已接管页面，智能体暂停中。', 'You have taken over; the agent is paused.');
+  return t(`智能体需要你来操作：${h.reason}`, `The agent needs you: ${h.reason}`);
+});
+
+const screen = ref(null);
+const typed = ref('');
+const resuming = ref(false);
+const now = ref(Date.now());
+let clock = 0;
+watch(
+  handoff,
+  (value) => {
+    window.clearInterval(clock);
+    if (!value) return;
+    now.value = Date.now();
+    clock = window.setInterval(() => (now.value = Date.now()), 1000);
+    nextTick(() => screen.value?.focus({ preventScroll: true }));
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => window.clearInterval(clock));
+const remaining = computed(() => {
+  const left = Math.max(0, Math.round(((handoff.value?.deadline ?? 0) - now.value) / 1000));
+  if (!handoff.value || left > 600) return '';
+  return left >= 60 ? t(`${Math.ceil(left / 60)} 分钟`, `${Math.ceil(left / 60)} min`) : t(`${left} 秒`, `${left}s`);
+});
+
+// Inputs are sent in order, in small batches.
+let queue = [];
+let sending = false;
+async function flushInputs() {
+  if (sending || !queue.length) return;
+  sending = true;
+  try {
+    while (queue.length) {
+      const batch = queue.splice(0, 60);
+      await sendInputs(props.session.id, batch).catch(() => undefined);
+    }
+  } finally {
+    sending = false;
+  }
+}
+function push(input) {
+  // consecutive moves collapse into the latest one while a batch is in flight
+  const last = queue[queue.length - 1];
+  if (input.type === 'move' && last?.type === 'move' && queue.length > 8) queue[queue.length - 1] = input;
+  else queue.push(input);
+  flushInputs();
+}
+
+/** Pointer position in page pixels. The picture is drawn with object-fit: cover, anchored to the top. */
+function pagePoint(event) {
+  const frame = props.frame;
+  const rect = screen.value?.getBoundingClientRect();
+  if (!frame?.w || !frame?.h || !rect?.width) return null;
+  const scale = Math.max(rect.width / frame.w, rect.height / frame.h);
+  const offsetX = (rect.width - frame.w * scale) / 2;
+  return { x: Math.round((event.clientX - rect.left - offsetX) / scale), y: Math.round((event.clientY - rect.top) / scale) };
+}
+
+let pressed = false;
+let lastMoveAt = 0;
+function onPointer(type, event) {
+  if (!controlling.value) return;
+  const point = pagePoint(event);
+  if (!point) return;
+  if (type === 'down') {
+    if (event.button !== 0) return;
+    pressed = true;
+    screen.value?.focus({ preventScroll: true });
+    screen.value?.setPointerCapture?.(event.pointerId);
+  } else if (type === 'move') {
+    // hover is only useful on desktop pages; touch pages only care while pressed
+    if (!pressed && !desktop.value) return;
+    const at = performance.now();
+    if (at - lastMoveAt < (pressed ? 16 : 60)) return;
+    lastMoveAt = at;
+  } else {
+    if (!pressed) return;
+    pressed = false;
+  }
+  event.preventDefault();
+  push({ type, ...point });
+}
+
+function onWheel(event) {
+  if (!controlling.value) return;
+  const point = pagePoint(event);
+  if (!point) return;
+  event.preventDefault();
+  push({ type: 'wheel', ...point, dy: Math.round(event.deltaY) });
+}
+
+const KEYS = ['Enter', 'Backspace', 'Delete', 'Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+function onKey(event) {
+  if (!controlling.value || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (KEYS.includes(event.key)) push({ type: 'key', key: event.key });
+  else if (event.key.length === 1) push({ type: 'text', text: event.key });
+  else return;
+  event.preventDefault();
+}
+
+function onPaste(event) {
+  if (!controlling.value) return;
+  const text = event.clipboardData?.getData('text');
+  if (!text) return;
+  event.preventDefault();
+  push({ type: 'text', text });
+}
+
+function sendText() {
+  if (!typed.value) return;
+  push({ type: 'text', text: typed.value });
+  typed.value = '';
+}
+
+async function resume() {
+  resuming.value = true;
+  try {
+    await flushInputs();
+    await resumeSession(props.session.id);
+  } catch {
+    /* the session moved on by itself; the next sync shows it */
+  } finally {
+    resuming.value = false;
+  }
+}
 
 const hasIssue = (step) => step.signalIds.length > 0 || !step.outcome.ok;
 

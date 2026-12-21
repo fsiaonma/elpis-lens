@@ -49,6 +49,9 @@ module.exports = {
       '/api/lens/session/trace',
       '/api/lens/session/continue',
       '/api/lens/session/regress',
+      '/api/lens/session/takeover',
+      '/api/lens/session/resume',
+      '/api/lens/session/input',
       '/api/lens/finding/ask',
       '/api/lens/finding/verify',
       '/api/lens/finding/feedback',
@@ -110,6 +113,17 @@ module.exports = {
     verify: {
       // Replays of recorded paths used to reproduce bugs, per session.
       maxReplays: int(process.env.LENS_MAX_REPLAYS, 6),
+    },
+
+    // Human takeover. When the page asks for a login or a verification, the
+    // agent pauses and the person watching the studio operates the page.
+    handoff: {
+      // How long to wait for someone to start operating before moving on.
+      waitMinutes: int(process.env.LENS_HANDOFF_WAIT_MINUTES, 3),
+      // Upper limit for one takeover.
+      maxMinutes: 15,
+      // Takeovers the agent or the program may ask for in one session.
+      maxRequests: 4,
     },
 
     // Optional vision model for the look_at_page skill. Off when model is empty.

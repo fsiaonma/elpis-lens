@@ -28,6 +28,9 @@ export const startSession = (body) => request('/api/lens/session/start', post(bo
 export const continueSession = (body) => request('/api/lens/session/continue', post(body));
 export const regressSession = (body) => request('/api/lens/session/regress', post(body));
 export const stopSession = (id, force = false) => request('/api/lens/session/stop', post({ id, force }));
+export const takeoverSession = (id) => request('/api/lens/session/takeover', post({ id }));
+export const resumeSession = (id) => request('/api/lens/session/resume', post({ id }));
+export const sendInputs = (id, inputs) => request('/api/lens/session/input', post({ id, inputs }));
 export const deleteSession = (id) => request('/api/lens/session/delete', post({ id }));
 export const fetchTrace = (id, runId) => request(`/api/lens/session/trace?id=${q(id)}&runId=${q(runId)}`);
 

@@ -26,6 +26,8 @@ export interface LensSettings {
   limits: ExperienceBudget;
   explore: { maxEpisodesPerTask: number; maxDynamicTasks: number; maxRepeat: number };
   verify: { maxReplays: number };
+  /** 人工接管：等人来操作的时间、一次接管的最长时间、一次体验里最多请求几次 */
+  handoff: { waitMinutes: number; maxMinutes: number; maxRequests: number };
   vision: { model: string; baseURL: string; apiKey: string };
 }
 
@@ -40,6 +42,7 @@ const DEFAULTS: LensSettings = {
   limits: { maxSteps: 120, maxMinutes: 40, maxTokens: 3000000 },
   explore: { maxEpisodesPerTask: 2, maxDynamicTasks: 4, maxRepeat: 2 },
   verify: { maxReplays: 6 },
+  handoff: { waitMinutes: 3, maxMinutes: 15, maxRequests: 4 },
   vision: { model: '', baseURL: '', apiKey: '' },
 };
 

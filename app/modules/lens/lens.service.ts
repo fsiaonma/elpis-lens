@@ -9,6 +9,7 @@ import type {
   Finding,
   FollowupMessage,
   HumanFeedback,
+  HumanInput,
   PhaseKey,
   ProductMemory,
   ReplayAttempt,
@@ -26,7 +27,7 @@ import { redactText } from '../../lens/security/redact';
 import { assertUrlAllowed, UrlGuardError } from '../../lens/security/url-guard';
 import { clampBudget, configureSettings, L, settings } from '../../lens/settings';
 import { resolveSourceRoot, SourceAccessError } from '../../lens/source/source';
-import { hasBrowserState, memoryStore, newId, productKeyOf, secretStore, sessionStore } from '../../lens/store/stores';
+import { browserStateStore, memoryStore, newId, productKeyOf, secretStore, sessionStore } from '../../lens/store/stores';
 
 /** 框架没有公开导出 TraceService，从 dist 取（与生态里其他应用的做法一致） */
 const runtimeRequire = createRequire(__filename);
@@ -151,7 +152,6 @@ export class LensService implements OnModuleInit, AgentRunner {
       mock: config.mock,
       lang: config.lang,
       headless: config.browser.headless,
-      loginState: hasBrowserState(),
       visionEnabled: Boolean(config.vision.model && config.vision.apiKey),
       localSourceEnabled: config.security.allowedLocalRoots.length > 0,
       allowPrivate: config.security.allowPrivate,
@@ -175,10 +175,19 @@ export class LensService implements OnModuleInit, AgentRunner {
     let lastError: unknown;
     for (let attempt = 1; attempt <= 2; attempt += 1) {
       const finished = new AbortController();
-      const timeout = AbortSignal.timeout(options.timeoutMs);
+      // 单轮超时不把人工接管的时间算进去
+      const timeoutCtl = new AbortController();
+      const pausedAtStart = runtime.pausedMs();
+      const runStartedAt = Date.now();
+      const timeoutTimer = setInterval(() => {
+        if (Date.now() - runStartedAt - (runtime.pausedMs() - pausedAtStart) >= options.timeoutMs) timeoutCtl.abort();
+      }, 1000);
+      timeoutTimer.unref();
+      const timeout = timeoutCtl.signal;
       const signals = [finished.signal, timeout, runtime.kill.signal];
       if (options.stoppable) signals.push(runtime.stop.signal);
       const signal = AbortSignal.any(signals);
+      signal.addEventListener('abort', () => clearInterval(timeoutTimer), { once: true });
       runtime.currentAgent = agent;
       runtime.currentPhase = options.phase;
       // 稍等一下再中止，让这一步 Skill 调用先记进 Trace
@@ -236,6 +245,7 @@ export class LensService implements OnModuleInit, AgentRunner {
           throw new Error(this.describe(error));
         }
       }
+      clearInterval(timeoutTimer);
       this.recordRun(session, agent, options.phase, outcome.runId, tokens);
       if (outcome.blocked) {
         runtime.log({ type: 'guard', level: 'warn', text: L(`${agent} 的输入被 Elpis Guardrail 拦截：${outcome.blocked}`, `${agent} input was blocked by the Elpis guardrail: ${outcome.blocked}`) });
@@ -563,8 +573,9 @@ export class LensService implements OnModuleInit, AgentRunner {
     session.status = 'running';
     this.touchRecent(session.id);
     runtime.log({ type: 'system', phase: 'system', text: L(`开始体验 ${session.input.url}（${session.mode === 'regression' ? '回归验证' : '自主体验'}，操作范围 ${session.input.scope}，模型 ${session.model}）`, `Starting ${session.input.url} (${session.mode}, scope ${session.input.scope}, model ${session.model})`) });
-    if (hasBrowserState()) {
-      runtime.log({ type: 'system', phase: 'system', text: L('已带上保存的登录态（npm run browser:login 生成）', 'Using the saved login state (created by npm run browser:login)') });
+    session.handoff = undefined;
+    if (session.mode === 'explore' && browserStateStore.has(session.input.url)) {
+      runtime.log({ type: 'system', phase: 'system', text: L('已带上这个站点上次人工登录后保存的登录态', 'Using the login state saved for this site after an earlier takeover') });
     }
     runtime.touch();
     const job = this.pipeline
@@ -592,6 +603,50 @@ export class LensService implements OnModuleInit, AgentRunner {
         runtime.finished();
       });
     this.running.set(session.id, job);
+  }
+
+  /* ───────────── 人工接管 ───────────── */
+
+  private liveRuntime(id: string): ExperienceRuntime {
+    const runtime = findRuntime(id);
+    if (!runtime || !this.running.has(id)) throw new LensError(L('这次体验没有在运行', 'This session is not running'), 409);
+    return runtime;
+  }
+
+  /** 使用者主动接管页面。只在浏览器体验阶段可用。 */
+  takeover(id: string): Session {
+    const runtime = this.liveRuntime(id);
+    if (!runtime.session.handoff) {
+      const browsing = runtime.session.mode === 'explore' && runtime.session.phases.some((phase) => (phase.key === 'understand' || phase.key === 'plan' || phase.key === 'explore') && phase.status === 'running');
+      if (!browsing || !runtime.browser || runtime.browser.isClosed) throw new LensError(L('现在没有可以接管的页面：只有在浏览器体验阶段才能接管', 'There is no page to take over: takeover is available while the agent is browsing'), 409);
+      void runtime.beginHandoff('user', L('使用者主动接管', 'Taken over by the user'));
+    }
+    return lightSession(runtime.session);
+  }
+
+  async resume(id: string): Promise<Session> {
+    const runtime = this.liveRuntime(id);
+    await runtime.endHandoff('resumed');
+    return lightSession(runtime.session);
+  }
+
+  async humanInput(id: string, inputs: unknown): Promise<{ ok: true }> {
+    const runtime = this.liveRuntime(id);
+    if (!Array.isArray(inputs) || inputs.length === 0 || inputs.length > 200) throw new LensError('invalid inputs');
+    const cleaned: HumanInput[] = [];
+    for (const raw of inputs as Array<Record<string, unknown>>) {
+      const type = String(raw?.type);
+      if (type === 'down' || type === 'move' || type === 'up') cleaned.push({ type, x: Number(raw.x), y: Number(raw.y) });
+      else if (type === 'wheel') cleaned.push({ type, x: Number(raw.x), y: Number(raw.y), dy: Number(raw.dy) });
+      else if (type === 'text' && typeof raw.text === 'string') cleaned.push({ type, text: raw.text.slice(0, 500) });
+      else if (type === 'key' && typeof raw.key === 'string') cleaned.push({ type, key: raw.key.slice(0, 20) });
+    }
+    try {
+      await runtime.humanInput(cleaned);
+    } catch (error) {
+      throw new LensError(error instanceof Error ? error.message.split('\n')[0]! : String(error), 409);
+    }
+    return { ok: true };
   }
 
   /** 第一次停止：结束探索，用已有证据出报告。再次停止：立即终止。 */
@@ -766,9 +821,10 @@ export class LensService implements OnModuleInit, AgentRunner {
   }
 
   removeMemory(productKey: string): void {
-    this.getMemory(productKey);
+    const memory = this.getMemory(productKey);
     memoryStore.remove(productKey);
     secretStore.remove(productKey);
+    if (memory.url) browserStateStore.remove(memory.url);
   }
 
   removeLearning(productKey: string, at: number): ProductMemory {

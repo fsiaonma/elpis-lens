@@ -5,7 +5,7 @@ import prompt from '../prompts/explorer.prompt';
 const agent: AgentDefinition = {
   name: 'explorer',
   skills: ['note_experience', 'flag_issue', 'add_task', 'complete_task', 'look_at_page'],
-  tools: ['browser_observe', 'browser_click', 'browser_type', 'browser_select', 'browser_scroll', 'browser_back', 'browser_navigate', 'browser_wait'],
+  tools: ['browser_observe', 'browser_click', 'browser_type', 'browser_select', 'browser_scroll', 'browser_back', 'browser_navigate', 'browser_wait', 'browser_ask_human'],
   prompt,
 };
 

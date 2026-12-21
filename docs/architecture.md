@@ -24,7 +24,7 @@ Two consequences follow. An agent cannot claim something the program did not rec
 app/modules/lens/
   lens.controller.ts        REST + SSE API under /api/lens
   lens.service.ts           Session lifecycle, input validation, follow-up, feedback, regression
-  browser-tools.service.ts  Registers the 8 browser tools with Elpis' ToolRegistryService
+  browser-tools.service.ts  Registers the 9 browser tools (8 actions and browser_ask_human, the takeover request) with Elpis' ToolRegistryService
 
 app/agents/                 8 agent definitions (name, prompt, allowed skills and tools)
 app/skills/                 17 skills: how agents write results into the session

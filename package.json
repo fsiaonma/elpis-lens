@@ -22,7 +22,6 @@
     "dev": "npm run build:modules && concurrently -n tsc,server \"tsc -w -p tsconfig.json --preserveWatchOutput\" \"nodemon --watch dist --delay 1 ./server.js --dev\"",
     "dev:web": "node ./build.js --dev",
     "browser:install": "playwright install chromium",
-    "browser:login": "node ./scripts/login.js",
     "fixture": "node ./scripts/serve-fixture.js",
     "test": "npm run build:modules && node --test \"dist/**/*.test.js\"",
     "eval:fixture": "node ./scripts/eval-fixture.js",

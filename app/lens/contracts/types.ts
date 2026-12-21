@@ -626,7 +626,25 @@ export interface Session {
   learnings?: Array<{ kind: 'product' | 'navigation' | 'pitfall' | 'feedback'; text: string }>;
   /** 续跑次数 */
   rounds?: number;
+  /** 人工接管：智能体暂停，页面交给使用者操作（登录、验证码）。结束后清空。 */
+  handoff?: Handoff;
 }
+
+export interface Handoff {
+  /** agent 智能体请求；program 程序识别出验证页；user 使用者主动接管 */
+  by: 'agent' | 'program' | 'user';
+  reason: string;
+  since: number;
+  /** 到这个时间还没人操作就自动继续；使用者主动接管时也有上限 */
+  deadline: number;
+}
+
+/** 接管期间使用者的一次输入。坐标是页面视口里的 CSS 像素。 */
+export type HumanInput =
+  | { type: 'down' | 'move' | 'up'; x: number; y: number }
+  | { type: 'wheel'; x: number; y: number; dy: number }
+  | { type: 'text'; text: string }
+  | { type: 'key'; key: string };
 
 /** 推给前端的实时事件 */
 export interface ActivityEvent {

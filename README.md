@@ -85,6 +85,8 @@ Every report answers six questions: how the experience is, why, where to improve
 |---|---|
 | ![Replay](docs/assets/screens/replay.png) | ![Memory](docs/assets/screens/memory.png) |
 
+**A person in the loop when it matters.** Logins and verification are handed to you in the live view; the agent waits, then continues.
+
 **A conversation, not a one-off.** Ask a follow-up about any finding, have it re-verified, mark it agreed / disagreed / fixed / won't fix, continue exploring with a new focus, or run a regression that replays the known issues against a new build without calling the model.
 
 **Memory.** Product understanding, known paths, open findings, your feedback and fix results are stored per product and handed to the next session.
@@ -135,22 +137,23 @@ npm run job:experience -- --regress <productKey> --url https://staging.example.c
 
 Both talk to a running server. Exit code 0 means the session completed.
 
-### Pages that need you to be signed in
+### Logins and verification: you take over
 
-Lens drives its own Chromium, separate from the browser you use every day, so it does not see the accounts you are signed in to there. To experience a page as a signed-in user, sign in once by hand:
+Lens drives its own Chromium, separate from the browser you use every day, so it does not see the accounts you are signed in to there. It also does not try to get past CAPTCHAs. When a page needs a person, the agent hands the page to you:
 
-```bash
-npm run browser:login -- https://example.com/
-```
+1. The session pauses and the Studio says it is your turn. This happens when the agent reaches a login it cannot complete (QR code, SMS code, third-party sign-in), when the program recognises a verification page, or when you press **Take over** yourself.
+2. You click, drag and type directly in the live picture. Your input goes to the real page and is not recorded.
+3. You press **Done, continue** and the agent carries on from the page you left.
 
-A visible browser window opens. Sign in, pass any verification, and close the window. Cookies and localStorage are saved to `data/browser/state.json`, and every later session and replay starts with them. Add `--chrome` to use your installed Google Chrome for this window; `npm run browser:login -- --clear` forgets the saved state.
+Nothing has to be set up in advance, and it works the same on a remote server as on your own machine. Time spent in a takeover does not count against the session budget.
 
-Two things to know:
+After a takeover, cookies and localStorage for that site are saved to `data/browser/`, so later sessions and bug replays on the same site start signed in. Deleting the product in *Memory* removes them.
 
-- The agent then acts as that account. Keep the scope on **observe** unless it is a test account.
-- A saved state does not switch off a site's bot detection. A site may still show a verification page to an automated browser.
+Things to know:
 
-For an account the agent should sign in to by itself, enter a test account under *Context* on the launch page and use scope **interact**.
+- After you sign in, the agent acts as that account. Keep the scope on **observe** unless it is a test account.
+- If nobody responds within `LENS_HANDOFF_WAIT_MINUTES` (default 3), the session continues without that part and the report says so. Runs with nobody watching are not held up more than once.
+- A site may show its verification again to an automated browser, including after you have signed in.
 
 ## Action scope and safety
 
@@ -159,15 +162,15 @@ You choose how far the agent may go:
 | Scope | Allowed |
 |---|---|
 | **observe** (default) | Navigate, scroll, click things without side effects. No form input, no submits. |
-| **interact** | Also fill in and submit ordinary forms and sign in with the test account. Payment, prize draws, publishing and deleting stay blocked. |
+| **interact** | Also fill in and submit ordinary forms. Payment, prize draws, publishing and deleting stay blocked. |
 | **authorized** | Nothing is blocked. Use only on a sandbox, a test environment, or with explicit permission. |
 
 Blocked actions are recorded and listed in the report as parts that were not experienced.
 
 - **SSRF**: Only `http(s)`. Loopback, private, link-local and cloud-metadata addresses are refused for the URL you enter and for every request the page makes, after DNS resolution. Allow specific hosts with `LENS_ALLOWED_HOSTS`.
 - **Leaving the site**: Navigation to other sites is blocked unless `LENS_ALLOW_OFFSITE=1`.
-- **Credentials**: A test account is stored in `data/secrets/` (file mode 0600), never in the session, events, memory or traces. The model refers to a field by name (`secret: "password"`); the program fills in the value. Known values and common token shapes are masked in everything that is recorded.
-- **Saved login state**: `data/browser/` (file mode 0600) holds live session cookies. Treat it like a password, and never commit `data/`.
+- **Credentials**: A test account passed through the API is stored in `data/secrets/` (file mode 0600), never in the session, events, memory or traces. The model refers to a field by name (`secret: "password"`); the program fills in the value. Known values and common token shapes are masked in everything that is recorded.
+- **Takeover and saved login state**: What you type during a takeover is forwarded to the page and not written to events, traces or reports. `data/browser/` (file mode 0600) holds live session cookies, one file per site. Treat it like a password, and never commit `data/`. Anyone who can open the Studio can take over a running session.
 - **Prompt injection**: Page text is untrusted. It reaches the model inside marked data blocks, instructions aimed at an AI are removed and reported, and the action policy applies whatever the model asks for.
 - **Local source (optional)**: Read-only, limited to `LENS_ALLOWED_LOCAL_ROOTS`, no symlinks out, secrets files skipped.
 
@@ -193,6 +196,7 @@ Model credentials belong in `config/config.local.js` (see [`config/config.local.
 | `LENS_ALLOWED_LOCAL_ROOTS` | – | Directories a local source path may point into |
 | `LENS_MAX_STEPS` / `LENS_MAX_MINUTES` / `LENS_MAX_TOKENS` | `36` / `12` / `800000` | Default budget of one session |
 | `LENS_MAX_REPLAYS` | `6` | Replays used for bug verification per session |
+| `LENS_HANDOFF_WAIT_MINUTES` | `3` | How long a takeover request waits for someone before the session moves on |
 | `LENS_VISION_MODEL` | – | Optional vision model for the `look_at_page` skill |
 | `LENS_DATA_DIR` | `./data` | Sessions, screenshots, memory, traces, secrets, login state |
 | `PORT` / `IP` | `8086` / `127.0.0.1` | Server address |
@@ -212,7 +216,7 @@ flowchart LR
     S[Lens service] --> P[Pipeline]
     P -->|runs| A["8 Elpis agents"]
     A -->|call| K["17 skills<br/>notes, findings, plan, verdict…"]
-    A -->|call| T["8 browser tools"]
+    A -->|call| T["9 browser tools"]
     K --> R[Experience runtime<br/>state graph · signals · budget · loop guard]
     T --> R
     R --> G[Guards<br/>URL · action policy · redaction · injection]
@@ -272,7 +276,7 @@ app/lens/security                     URL guard, action policy, redaction, injec
 app/lens/tests                        Unit tests and the end-to-end test
 app/pages/studio                      Experience Studio (Vue 3)
 fixtures/carnival                     Demo activity page with seeded defects
-scripts                               Fixture server, CLI runner, sign-in helper, eval, brand assets
+scripts                               Fixture server, CLI runner, eval, brand assets
 docs, sdd                             Architecture, deployment, spec / plan / tasks
 ```
 
@@ -294,7 +298,7 @@ Model runs are not deterministic; a different model or run will word things diff
 
 - Web pages only, Chromium only. No real devices, no in-app webviews.
 - Without a vision model, judgments come from page structure, text and layout checks, not from how the page looks. The report states this.
-- The agent cannot pass CAPTCHAs, SMS codes or third-party login by itself. Signing in by hand first ([above](#pages-that-need-you-to-be-signed-in)) covers many of these cases, not all.
+- The agent does not pass CAPTCHAs, SMS codes or third-party login by itself; it [hands the page to you](#logins-and-verification-you-take-over). With nobody watching, those parts are skipped and reported as not experienced.
 - One session at a time per server.
 - Findings are an agent's judgment, not user data. Proposals carry expected value, not measured results.
 - Token use is high (see above); the explorer re-reads the page every step.

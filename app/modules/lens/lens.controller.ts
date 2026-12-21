@@ -52,6 +52,22 @@ export class LensController extends BaseController {
     return this.wrap(() => this.service.regress(body || {}));
   }
 
+  /** 人工接管：使用者在实时画面里亲自操作页面（登录、验证码） */
+  @Post('session/takeover')
+  takeover(@Body() body: { id?: string }) {
+    return this.wrap(() => this.service.takeover(String(body?.id || '')));
+  }
+
+  @Post('session/resume')
+  resume(@Body() body: { id?: string }) {
+    return this.wrap(() => this.service.resume(String(body?.id || '')));
+  }
+
+  @Post('session/input')
+  input(@Body() body: { id?: string; inputs?: unknown }) {
+    return this.wrap(() => this.service.humanInput(String(body?.id || ''), body?.inputs));
+  }
+
   @Post('session/stop')
   stop(@Body() body: { id?: string; force?: boolean }) {
     return this.wrap(() => this.service.stop(String(body?.id || ''), body?.force === true));
