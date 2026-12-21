@@ -1,0 +1,13 @@
+node_modules/
+dist/
+app/public/dist/
+.elpis/
+logs/
+*.log
+.env
+config/config.local.js
+.DS_Store
+
+# Runtime data: sessions, screenshots, memory, traces and isolated secrets
+/data/
+/data-*/

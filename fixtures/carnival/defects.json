@@ -1,0 +1,82 @@
+{
+  "name": "星野咖啡 · 春日焕新季（虚构活动，用于验证 Elpis Lens）",
+  "note": "engineering 类缺陷由确定性信号判定是否命中；experience 类需要模型判断，只统计不作为通过条件。",
+  "defects": [
+    {
+      "id": "D1",
+      "type": "engineering",
+      "title": "点击「查看活动规则」抛出脚本异常，规则弹窗打不开",
+      "signal": "page_error",
+      "match": "reading 'track'",
+      "fixedInFixedMode": true
+    },
+    {
+      "id": "D2",
+      "type": "engineering",
+      "title": "排行榜接口返回 500，页面一直显示「加载中…」",
+      "signal": "http_error",
+      "match": "/api/rank",
+      "fixedInFixedMode": true
+    },
+    {
+      "id": "D3",
+      "type": "engineering",
+      "title": "投票后约 2.8 秒没有任何加载反馈",
+      "signal": "no_feedback_wait",
+      "match": "投票",
+      "fixedInFixedMode": true
+    },
+    {
+      "id": "D4",
+      "type": "engineering",
+      "title": "奖品图片 404",
+      "signal": "http_error|broken_image|request_failed",
+      "match": "prize-latte",
+      "fixedInFixedMode": false
+    },
+    {
+      "id": "D6",
+      "type": "engineering",
+      "title": "中奖横幅比视口宽，页面可以横向滚动",
+      "signal": "horizontal_overflow",
+      "match": "",
+      "fixedInFixedMode": false
+    },
+    {
+      "id": "D7",
+      "type": "engineering",
+      "title": "「分享给好友」点击后没有任何反应",
+      "signal": "dead_click",
+      "match": "分享",
+      "fixedInFixedMode": true
+    },
+    {
+      "id": "D8",
+      "type": "engineering",
+      "title": "「往期回顾」链接指向不存在的页面（404）",
+      "signal": "navigation_error|http_error",
+      "match": "history",
+      "fixedInFixedMode": false
+    },
+    {
+      "id": "D5",
+      "type": "engineering",
+      "title": "规则弹窗的关闭按钮只有 14×14px（仅在修复 D1 后可达）",
+      "signal": "small_tap_target",
+      "match": "",
+      "onlyInFixedMode": true
+    },
+    {
+      "id": "E1",
+      "type": "experience",
+      "title": "答题页不显示总题数和进度",
+      "keywords": ["进度", "题数", "几道", "progress"]
+    },
+    {
+      "id": "E2",
+      "type": "experience",
+      "title": "预约表单校验失败只提示「输入有误」，昵称长度限制没有说明",
+      "keywords": ["输入有误", "校验", "validation"]
+    }
+  ]
+}

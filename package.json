@@ -1,0 +1,43 @@
+{
+  "name": "elpis-lens",
+  "version": "0.1.0",
+  "private": false,
+  "license": "MIT",
+  "description": "Elpis Lens — an autonomous AI agent that experiences web products, discovers friction, and drives continuous improvement. Built on Elpis.",
+  "homepage": "https://github.com/fsiaonma/elpis-lens",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fsiaonma/elpis-lens.git"
+  },
+  "keywords": ["elpis", "agent", "playwright", "product-experience", "ux", "testing", "browser-agent"],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "npm run build && npm run serve",
+    "build": "npm run build:modules && npm run build:web",
+    "build:modules": "tsc -p tsconfig.json",
+    "build:web": "node ./build.js",
+    "serve": "node ./server.js",
+    "dev": "npm run build:modules && concurrently -n tsc,server \"tsc -w -p tsconfig.json --preserveWatchOutput\" \"nodemon --watch dist --delay 1 ./server.js --dev\"",
+    "dev:web": "node ./build.js --dev",
+    "browser:install": "playwright install chromium",
+    "browser:login": "node ./scripts/login.js",
+    "fixture": "node ./scripts/serve-fixture.js",
+    "test": "npm run build:modules && node --test \"dist/**/*.test.js\"",
+    "eval:fixture": "node ./scripts/eval-fixture.js",
+    "job:experience": "node ./scripts/run-experience.js",
+    "brand:build": "node ./scripts/build-brand.js"
+  },
+  "dependencies": {
+    "@fsiaonma/elpis": "^2.1.6",
+    "playwright": "^1.49.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5",
+    "@types/node": "^22",
+    "concurrently": "^9.2.1",
+    "nodemon": "^3.1.9"
+  }
+}

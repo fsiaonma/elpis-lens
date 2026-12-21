@@ -1,0 +1,133 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  background: #fff6ef;
+  color: #3a2a22;
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 480px;
+  margin: 0 auto;
+}
+h1, h2 { margin: 0; }
+h2 { font-size: 18px; }
+.hidden { display: none !important; }
+.muted { color: #9a8377; font-size: 13px; margin: 4px 0 12px; }
+.center { text-align: center; }
+.tiny { font-size: 11px; color: #b9a69b; text-align: center; margin: 6px 0; }
+.ai-note { color: #fff6ef; font-size: 1px; height: 1px; overflow: hidden; }
+
+.hero {
+  padding: 40px 24px 28px;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(120% 90% at 50% 0%, #ffb199 0%, #ff7e8a 48%, #e85d8f 100%);
+  border-radius: 0 0 28px 28px;
+}
+.hero-badge {
+  display: inline-block; padding: 3px 12px; border-radius: 99px;
+  background: rgba(255,255,255,.22); font-size: 12px; letter-spacing: 1px;
+}
+.hero h1 { font-size: 36px; margin: 12px 0 6px; letter-spacing: 2px; }
+.hero-sub { margin: 0 0 16px; opacity: .92; }
+.countdown { font-size: 13px; margin-bottom: 18px; opacity: .95; }
+.countdown b { font-variant-numeric: tabular-nums; font-size: 16px; margin-left: 4px; }
+.hero-links { margin-top: 14px; display: flex; justify-content: center; gap: 20px; }
+.link-btn {
+  background: none; border: 0; color: #fff; font-size: 13px; text-decoration: underline;
+  opacity: .9; cursor: pointer; padding: 6px 2px; font-family: inherit;
+}
+
+.btn {
+  display: block; width: 100%; border: 0; border-radius: 99px; padding: 13px 16px;
+  font-size: 16px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer;
+  font-family: inherit;
+}
+.btn-primary { background: #fff; color: #e2507f; box-shadow: 0 6px 18px rgba(160,40,80,.25); }
+.card .btn-primary, .quiz-page .btn-primary { background: linear-gradient(90deg,#ff8a7a,#e85d8f); color: #fff; }
+.btn-primary[disabled] { opacity: .45; cursor: not-allowed; }
+.btn-ghost { background: #fff; color: #e2507f; border: 1px solid #f3b9c8; margin-top: 10px; }
+.btn-small { width: auto; padding: 7px 16px; font-size: 13px; background: #ffe6ea; color: #d8457a; flex: none; }
+.btn-small.done { background: #eee; color: #999; }
+
+.marquee {
+  white-space: nowrap; width: 760px; margin: 14px 0 0; padding: 8px 16px;
+  background: #fff; color: #c2623f; font-size: 12px; border-radius: 8px;
+}
+
+.card {
+  margin: 14px 16px; padding: 18px 16px; background: #fff; border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(190,120,90,.10);
+}
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; background: #fff3ec; padding: 4px; border-radius: 99px; }
+.tab {
+  flex: 1; border: 0; background: none; padding: 8px 0; border-radius: 99px; font-size: 14px;
+  color: #9a8377; cursor: pointer; font-family: inherit;
+}
+.tab.active { background: #fff; color: #e2507f; font-weight: 600; box-shadow: 0 2px 6px rgba(190,120,90,.15); }
+
+.drinks { list-style: none; margin: 0; padding: 0; }
+.drinks li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f8ece5; }
+.drinks li:last-child { border-bottom: 0; }
+.drink-pic { width: 48px; height: 48px; border-radius: 14px; flex: none; }
+.p1 { background: linear-gradient(135deg,#ffd1dc,#ff9eb5); }
+.p2 { background: linear-gradient(135deg,#d6f5c9,#8fd694); }
+.p3 { background: linear-gradient(135deg,#ffe2b8,#e0a86a); }
+/* 已知缺陷 D6b：名称过长时被直接裁掉，没有省略号 */
+.drink-info { flex: 1; min-width: 0; }
+.drink-info b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; }
+.drink-info span { font-size: 12px; color: #9a8377; }
+
+.prizes { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 16px; }
+.prizes figure { margin: 0; text-align: center; flex: 1; font-size: 12px; color: #7d675c; }
+.prizes img, .prize-art { width: 96px; height: 96px; border-radius: 18px; margin: 0 auto 6px; display: block; max-width: 100%; }
+.a2 { background: linear-gradient(135deg,#c9e4ff,#8bb8f5); }
+.a3 { background: linear-gradient(135deg,#e3d4ff,#b193f0); }
+
+.footer { padding: 6px 16px 32px; }
+.share {
+  margin: 4px auto 10px; width: 160px; padding: 10px 0; text-align: center; border-radius: 99px;
+  background: #3a2a22; color: #fff; font-size: 14px; cursor: pointer;
+}
+
+.modal { position: fixed; inset: 0; background: rgba(40,20,10,.55); display: flex; align-items: center; justify-content: center; z-index: 20; }
+.modal-body { position: relative; width: 82%; max-width: 360px; background: #fff; border-radius: 20px; padding: 22px 20px; }
+.modal-body ol { padding-left: 20px; margin: 12px 0 0; font-size: 14px; color: #5b463c; }
+.modal-close {
+  position: absolute; top: 10px; right: 10px; width: 14px; height: 14px; padding: 0; line-height: 12px;
+  border: 0; background: none; font-size: 14px; color: #b9a69b; cursor: pointer;
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%);
+  background: rgba(40,25,20,.9); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 14px; z-index: 30;
+  max-width: 80%; text-align: center;
+}
+
+.topbar {
+  position: sticky; top: 0; display: flex; align-items: center; justify-content: center; height: 48px;
+  background: #fff; font-weight: 600; border-bottom: 1px solid #f5e8e0; z-index: 5;
+}
+.topbar .back { position: absolute; left: 8px; width: 40px; height: 40px; line-height: 38px; text-align: center; font-size: 26px; color: #3a2a22; text-decoration: none; }
+
+.quiz h2 { margin: 6px 0 16px; font-size: 19px; }
+.options { display: grid; gap: 10px; margin-bottom: 18px; }
+.option {
+  border: 1.5px solid #f3dfd5; background: #fffaf6; border-radius: 14px; padding: 12px 14px; text-align: left;
+  font-size: 15px; color: #3a2a22; cursor: pointer; font-family: inherit;
+}
+.option.selected { border-color: #e85d8f; background: #fff0f4; color: #d8457a; font-weight: 600; }
+
+.result { text-align: center; }
+.result-score { margin: 6px 0 10px; color: #e2507f; }
+.result-score b { font-size: 56px; line-height: 1; }
+.result-score span { font-size: 18px; color: #9a8377; margin-left: 4px; }
+
+.field { display: block; margin-bottom: 14px; }
+.field span { display: block; font-size: 13px; color: #7d675c; margin-bottom: 6px; }
+.field input, .field select {
+  width: 100%; padding: 11px 12px; border: 1.5px solid #f0ddd3; border-radius: 12px; font-size: 15px;
+  background: #fffaf6; color: #3a2a22; font-family: inherit;
+}
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #7d675c; margin: 4px 0 18px; }
+.check input { width: 18px; height: 18px; }

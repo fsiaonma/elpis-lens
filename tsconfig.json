@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "module": "node20",
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "declaration": false,
+    "outDir": "./dist",
+    "rootDir": "./app",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "paths": {
+      "@nestjs/common": [
+        "./node_modules/@nestjs/common",
+        "./node_modules/@fsiaonma/elpis/node_modules/@nestjs/common"
+      ],
+      "@nestjs/core": [
+        "./node_modules/@nestjs/core",
+        "./node_modules/@fsiaonma/elpis/node_modules/@nestjs/core"
+      ]
+    }
+  },
+  "include": [
+    "app/agents/**/*.ts",
+    "app/skills/**/*.ts",
+    "app/prompts/**/*.ts",
+    "app/lens/**/*.ts",
+    "app/llm/**/*.ts",
+    "app/jobs/**/*.ts",
+    "app/modules/**/*.ts"
+  ]
+}

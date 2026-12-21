@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>春日答题 · 星野咖啡</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="quiz-page">
+  <nav class="topbar"><a href="/" class="back" aria-label="返回">‹</a><span>春日答题</span></nav>
+
+  <section class="card quiz" id="quiz">
+    <!-- 已知体验问题 E1：不显示总题数和进度，用户不知道还要答多久 -->
+    <p class="muted" id="q-index">答题进行中</p>
+    <h2 id="q-title"></h2>
+    <div class="options" id="q-options"></div>
+    <button class="btn btn-primary" id="q-next" type="button" disabled>下一题</button>
+  </section>
+
+  <section class="card result hidden" id="result">
+    <div class="result-score"><b id="score">0</b><span>/ 3</span></div>
+    <h2 id="result-title">答题完成</h2>
+    <p class="muted" id="result-desc"></p>
+    <a class="btn btn-primary" href="/?tab=prize" id="to-prize">去抽奖</a>
+    <a class="btn btn-ghost" href="/quiz.html">再答一次</a>
+  </section>
+
+  <div class="toast hidden" id="toast" role="alert"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

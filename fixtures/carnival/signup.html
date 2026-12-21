@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>预约新品提醒 · 星野咖啡</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <nav class="topbar"><a href="/" class="back" aria-label="返回">‹</a><span>预约新品提醒</span></nav>
+
+  <section class="card">
+    <h2>留下联系方式</h2>
+    <p class="muted">新品上市第一时间通知你</p>
+    <!-- 已知体验问题 E2：昵称有 2 到 8 个字的限制但没有提示；校验失败只说「输入有误」，不说哪一项 -->
+    <form id="signup" novalidate>
+      <label class="field"><span>昵称</span><input id="nickname" name="nickname" type="text" placeholder="请输入昵称" autocomplete="off" /></label>
+      <label class="field"><span>手机号</span><input id="phone" name="phone" type="tel" placeholder="请输入手机号" autocomplete="off" /></label>
+      <label class="field"><span>常去门店</span>
+        <select id="store" name="store">
+          <option value="">请选择</option>
+          <option value="a">滨江店</option>
+          <option value="b">湖滨店</option>
+          <option value="c">西溪店</option>
+        </select>
+      </label>
+      <label class="check"><input id="agree" name="agree" type="checkbox" /> <span>我已阅读并同意隐私政策</span></label>
+      <button class="btn btn-primary" id="signup-submit" type="submit">提交预约</button>
+    </form>
+  </section>
+
+  <section class="card hidden" id="signup-done">
+    <h2>预约成功</h2>
+    <p class="muted">新品上市时我们会通过短信提醒你。</p>
+    <a class="btn btn-ghost" href="/">返回活动首页</a>
+  </section>
+
+  <div class="toast hidden" id="toast" role="alert"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
