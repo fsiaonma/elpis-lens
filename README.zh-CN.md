@@ -110,6 +110,7 @@ npm start
 ### 在演示页上试一下
 
 仓库里自带一个预埋了缺陷的活动页。
+
 ```bash
 npm run fixture                  # 终端 1：演示页 http://127.0.0.1:4173
 LENS_ALLOWED_HOSTS=127.0.0.1:4173 npm start    # 终端 2
