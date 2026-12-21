@@ -20,6 +20,14 @@
           )
         }}
       </div>
+      <div v-else-if="config?.demo" class="banner">
+        {{
+          t(
+            `这是在线演示，没有后端和模型。点击开始，会按加速后的节奏回放一次真实体验的全过程（${config.demo.url}，${config.demo.model}，${config.demo.steps} 步）；也可以直接打开下面的记录看报告。`,
+            `This is the online demo, with no backend or model. Start replays one real session on a faster clock (${config.demo.url}, ${config.demo.model}, ${config.demo.steps} steps). You can also open the record below to read the report.`,
+          )
+        }}
+      </div>
 
       <form class="composer" @submit.prevent="start">
         <input
@@ -197,6 +205,12 @@ watch(
   () => props.config,
   (config) => {
     if (config?.budget?.maxSteps) form.maxSteps = config.budget.maxSteps;
+    // The online demo can only replay its recorded session, so the form shows that one.
+    if (config?.demo) {
+      form.url = config.demo.url;
+      form.device = config.demo.device;
+      form.scope = config.demo.scope;
+    }
   },
   { immediate: true },
 );

@@ -21,6 +21,8 @@
 </p>
 
 <p align="center">
+  <a href="https://fsiaonma.github.io/elpis-lens/"><b>官网</b></a> ·
+  <a href="https://fsiaonma.github.io/elpis-lens/demo/"><b>示例演示</b></a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#你会得到什么">你会得到什么</a> ·
   <a href="#操作范围与安全">安全</a> ·
@@ -46,6 +48,10 @@
 - 具体怎么改，以及改完之后怎么验证有没有用；
 - 过程中碰到的缺陷，**先在全新的浏览器里重放复现**，再称为"已确认"；
 - 它对这个产品的认知，留给下一次体验。
+
+### 看一次真实的体验
+
+[示例演示](https://fsiaonma.github.io/elpis-lens/demo/)是同一套界面构建成的纯静态页面，数据来自一次录制下来的体验：抖音精选电脑版页面，22 步，9 条发现，6 个优化方案，模型 `qwen4-max`。可以按加速后的节奏[回放整个过程](https://fsiaonma.github.io/elpis-lens/demo/#/s/demo-replay)，也可以直接[读报告](https://fsiaonma.github.io/elpis-lens/demo/#/s/s_mxwyzd5i0d8111)。演示版不调用模型，追问、重新验证和回归在那里不可用。录制数据里的账号信息已经去掉，截图中对应的区域做了模糊处理。
 
 ### 为什么不是一套测试
 
@@ -276,7 +282,8 @@ app/lens/security                     URL 检查、操作策略、脱敏、注�
 app/lens/tests                        单元测试和端到端测试
 app/pages/studio                      Experience Studio（Vue 3）
 fixtures/carnival                     预埋缺陷的演示活动页
-scripts                               演示页服务、命令行、评测、品牌资产
+scripts                               演示页服务、命令行、评测、品牌资产、站点构建
+website, demo                         官网源文件与示例演示（录制的体验 + 替身 API）
 docs, sdd                             架构、部署、spec / plan / tasks
 ```
 
@@ -319,6 +326,7 @@ npm run dev          # 服务端，TypeScript 监听编译
 npm run dev:web      # 前端监听构建
 npm test             # 单元测试 + 端到端（真实 Chromium，脚本策略，约 1 分钟）
 LENS_SKIP_E2E=1 npm test    # 只跑单元测试
+npm run build:demo          # 构建官网和示例演示到 docs/（GitHub Pages）
 ```
 
 端到端测试会启动真实的服务和演示页，完整跑一次体验，检查证据、重放验证、被拒绝的地址、凭据隔离、认知沉淀和回归。

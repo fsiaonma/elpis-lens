@@ -21,6 +21,8 @@
 </p>
 
 <p align="center">
+  <a href="https://fsiaonma.github.io/elpis-lens/"><b>Website</b></a> ·
+  <a href="https://fsiaonma.github.io/elpis-lens/demo/"><b>Live demo</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#what-you-get">What you get</a> ·
   <a href="#action-scope-and-safety">Safety</a> ·
@@ -46,6 +48,10 @@ When it is done you have:
 - concrete proposals, each with a way to verify the result;
 - the defects it ran into, **replayed in a fresh browser** before any is called confirmed;
 - what it learned about the product, kept for the next run.
+
+### See a real session
+
+The [live demo](https://fsiaonma.github.io/elpis-lens/demo/) is the Studio built as static files, answering from one recorded session on the desktop page of Douyin Selected (22 steps, 9 findings, 6 proposals, `qwen4-max`). You can [replay the run](https://fsiaonma.github.io/elpis-lens/demo/#/s/demo-replay) on a faster clock or [read its report](https://fsiaonma.github.io/elpis-lens/demo/#/s/s_mxwyzd5i0d8111). It makes no model calls; follow-up questions, re-verification and regression are disabled there. Account details were removed from the recording and the matching parts of the screenshots are blurred.
 
 ### Why not a test suite
 
@@ -276,7 +282,8 @@ app/lens/security                     URL guard, action policy, redaction, injec
 app/lens/tests                        Unit tests and the end-to-end test
 app/pages/studio                      Experience Studio (Vue 3)
 fixtures/carnival                     Demo activity page with seeded defects
-scripts                               Fixture server, CLI runner, eval, brand assets
+scripts                               Fixture server, CLI runner, eval, brand assets, site build
+website, demo                         Website source and the live demo (recorded session + stand-in API)
 docs, sdd                             Architecture, deployment, spec / plan / tasks
 ```
 
@@ -319,6 +326,7 @@ npm run dev          # server with TypeScript watch
 npm run dev:web      # front end build in watch mode
 npm test             # unit tests + end-to-end (real Chromium, scripted policy, ~1 min)
 LENS_SKIP_E2E=1 npm test    # unit tests only
+npm run build:demo          # website + live demo into docs/ (GitHub Pages)
 ```
 
 The end-to-end test starts a real server and the demo page, runs a whole session, and checks evidence, replay verification, rejected URLs, credential isolation, memory and regression.

@@ -11,6 +11,7 @@
       </nav>
       <span class="topbar__spacer"></span>
       <div class="topbar__tools">
+        <a v-if="config?.demo" class="tag tag--cyan" href="../" :title="t('回到官网', 'Back to the website')">{{ t('在线演示 · 回放真实记录', 'Online demo · replaying a real run') }}</a>
         <span v-if="config?.mock" class="tag tag--warn" :title="t('浏览器操作与证据是真实的；判断与建议是模板文字', 'Browser actions and evidence are real; judgments are templated')">
           {{ t('离线脚本模式', 'Offline scripted mode') }}
         </span>

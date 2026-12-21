@@ -26,7 +26,8 @@
     "test": "npm run build:modules && node --test \"dist/**/*.test.js\"",
     "eval:fixture": "node ./scripts/eval-fixture.js",
     "job:experience": "node ./scripts/run-experience.js",
-    "brand:build": "node ./scripts/build-brand.js"
+    "brand:build": "node ./scripts/build-brand.js",
+    "build:demo": "node ./scripts/build-demo.js"
   },
   "dependencies": {
     "@fsiaonma/elpis": "^2.1.6",

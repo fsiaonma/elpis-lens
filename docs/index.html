@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="dark">
+	<title>Elpis Lens · Experience Studio</title>
+	<link rel="icon" type="image/svg+xml" href="site/icon.svg">
+	<meta name="description" content="Elpis Lens is an autonomous agent that uses your web product the way a real user would, then reports how it felt, what to change, and which defects it reproduced. Built on Elpis.">
+	<meta property="og:title" content="Elpis Lens · 体验之镜">
+	<meta property="og:description" content="An autonomous agent that experiences web products, finds friction and proposes improvements, with evidence for every claim.">
+	<meta property="og:image" content="https://fsiaonma.github.io/elpis-lens/assets/brand/social-preview.png">
+	<link rel="stylesheet" href="site/site.css">
+</head>
+<body>
+	<header class="bar">
+		<a class="brand" href="./"><img src="site/icon.svg" width="22" height="22" alt="">Elpis Lens</a>
+		<span class="sp"></span>
+		<nav class="nav">
+			<a class="on" href="./"><span data-l="en">Home</span><span data-l="zh">首页</span></a>
+			<a href="#features"><span data-l="en">Features</span><span data-l="zh">核心能力</span></a>
+			<a href="#cases"><span data-l="en">Use case</span><span data-l="zh">使用案例</span></a>
+			<a href="#start"><span data-l="en">Guide</span><span data-l="zh">使用指南</span></a>
+			<a class="keep" href="demo/"><span data-l="en">Live Demo</span><span data-l="zh">示例演示</span></a>
+			<a class="keep" href="https://github.com/fsiaonma/elpis-lens" rel="noopener noreferrer">GitHub</a>
+			<a href="https://github.com/fsiaonma/elpis" rel="noopener noreferrer">Elpis</a>
+		</nav>
+		<div class="seg" role="group" aria-label="Language / 语言"><button type="button" data-set="en">EN</button><button type="button" data-set="zh">中文</button></div>
+	</header>
+
+	<main class="wrap">
+		<section class="hero">
+			<div class="hero-text">
+				<p class="eyebrow"><i></i><span data-l="en">Experience. Discover. Evolve.</span><span data-l="zh">给它一个链接，它替你把产品用一遍</span></p>
+				<h1>
+					<span data-l="en">Experience <em>Studio</em></span>
+					<span data-l="zh">体验<em>之镜</em></span>
+				</h1>
+				<p class="lead">
+					<span data-l="en">Elpis Lens is an autonomous agent that uses your web product the way a real user would. It opens the page in a real Chromium, works out what the product is for, plans a few journeys and walks them. Then it tells you how it felt, what to change, and which defects it reproduced, with a screenshot behind every claim.</span>
+					<span data-l="zh">Elpis Lens 是一个自主智能体，像真实用户一样把你的 Web 产品用一遍。它在真实的 Chromium 里打开页面，先弄清这个产品是做什么的，规划几条路径，然后真的去走。结束后告诉你体验如何、该改哪里、哪些缺陷已被它复现，每句结论背后都有截图。</span>
+				</p>
+				<div class="actions">
+					<a class="btn btn-main" href="demo/"><span data-l="en">Open the live demo</span><span data-l="zh">进入示例演示</span> <b>→</b></a>
+					<a class="btn" href="#start"><span data-l="en">Run it yourself</span><span data-l="zh">本地运行</span></a>
+					<a class="btn" href="https://github.com/fsiaonma/elpis-lens" rel="noopener noreferrer">GitHub</a>
+				</div>
+				<div class="install">
+					<code><em>$</em> git clone https://github.com/fsiaonma/elpis-lens.git</code>
+					<button type="button" data-copy="git clone https://github.com/fsiaonma/elpis-lens.git"><span data-l="en">Copy</span><span data-l="zh">复制</span></button>
+				</div>
+			</div>
+
+			<figure class="shot">
+				<a href="demo/#/s/s_mxwyzd5i0d8111" aria-label="Open the Elpis Lens live demo">
+					<div class="shot-bar"><i></i><i></i><i></i><span>fsiaonma.github.io/elpis-lens/demo/</span></div>
+					<img src="screenshots/report.jpg" width="1440" height="900" alt="The Elpis Lens studio showing an experience report: a headline, the findings from the user, product and engineering perspectives, and the screenshots behind them" decoding="async">
+				</a>
+			</figure>
+		</section>
+
+		<section class="section">
+			<div class="head">
+				<p class="kicker"><span data-l="en">Why</span><span data-l="zh">为什么</span></p>
+				<h2><span data-l="en">A test tells you it still works. It does not tell you how it feels.</span><span data-l="zh">测试告诉你它还能用，没告诉你用起来怎么样。</span></h2>
+				<p>
+					<span data-l="en">A dialog with no way out, an error that only says "invalid input", a channel that stays on "loading" forever: these show up only when someone actually walks through the page. Lens does that walk, on every build if you like, and writes down what it saw.</span>
+					<span data-l="zh">关不掉的弹窗、只写着“输入有误”的报错、一直停在“加载中”的频道，这些要有人真的把页面走一遍才会发现。Lens 做的就是这一遍，每次构建都可以走，并把看到的记下来。</span>
+				</p>
+			</div>
+			<div class="promises">
+				<article class="promise">
+					<b>01</b>
+					<h3><span data-l="en">A link is enough</span><span data-l="zh">一个链接就够</span></h3>
+					<p>
+						<span data-l="en">No test cases to write. The agent reads the page, decides the next step from what is on screen, and adds journeys it discovers on the way. <strong>Goals, audience, PRD and source code are optional context.</strong></span>
+						<span data-l="zh">不用写用例。智能体读页面，根据眼前的内容决定下一步，途中发现新的路径会自己追加。<strong>目标、用户、PRD、源码都是可选的上下文。</strong></span>
+					</p>
+				</article>
+				<article class="promise">
+					<b>02</b>
+					<h3><span data-l="en">Evidence, not opinion</span><span data-l="zh">有证据，不是空口评价</span></h3>
+					<p>
+						<span data-l="en">Every step records a screenshot, the page state, network, console and timing. Each finding points at the steps it came from and says whether it was observed or inferred. Defects are replayed in a fresh browser before they are called confirmed.</span>
+						<span data-l="zh">每一步都记录截图、页面状态、网络、控制台和耗时。每条发现都指向它来自哪几步，并标明是亲眼看到还是推断。缺陷要先在全新的浏览器里重放复现，才称为“已确认”。</span>
+					</p>
+					<div class="badges">
+						<span class="badge" style="--c:#5eead4"><i></i>observed</span>
+						<span class="badge" style="--c:#8f7bff"><i></i>inferred</span>
+						<span class="badge" style="--c:#34d399"><i></i>reproduced</span>
+					</div>
+				</article>
+				<article class="promise">
+					<b>03</b>
+					<h3><span data-l="en">Says what it did not see</span><span data-l="zh">没看到的，会明说</span></h3>
+					<p>
+						<span data-l="en">Blocked actions, parts behind a login, tasks dropped when the budget ran out: the report lists them as not experienced instead of guessing. Findings are an agent's judgment, not user data, and the report says that too.</span>
+						<span data-l="zh">被拦截的操作、登录后面的部分、预算用完没走到的任务，报告里都会列为“未体验”，不会去猜。发现是智能体的判断，不是用户数据，这一点报告里也写明。</span>
+					</p>
+				</article>
+			</div>
+		</section>
+
+		<section class="section" id="features">
+			<div class="head">
+				<p class="kicker"><span data-l="en">Capabilities</span><span data-l="zh">核心能力</span></p>
+				<h2><span data-l="en">From one URL to a report you can act on</span><span data-l="zh">从一个链接，到一份能照着改的报告</span></h2>
+				<p>
+					<span data-l="en">You watch the browser live while it works, and you get the journey, the findings, the proposals and the product memory when it is done.</span>
+					<span data-l="zh">过程中可以看到浏览器的实时画面；结束后拿到体验过程、发现、优化方案和对这个产品的长期认知。</span>
+				</p>
+			</div>
+			<div class="chapters">
+				<article class="chapter" style="--c:#5eead4"><small><i></i>01</small><h3><span data-l="en">Live view</span><span data-l="zh">实时画面</span></h3><p><span data-l="en">The studio streams the browser while the agent works, next to what it is thinking, what it just did and what changed on the page.</span><span data-l="zh">体验过程中，界面实时显示浏览器画面，旁边是智能体此刻的想法、刚做的操作和页面发生的变化。</span></p></article>
+				<article class="chapter" style="--c:#6cc4ff"><small><i></i>02</small><h3><span data-l="en">Three perspectives</span><span data-l="zh">三个视角</span></h3><p><span data-l="en">Findings are written from the user's, the product's and the engineering side, each with severity, analysis and impact.</span><span data-l="zh">发现分别从用户、产品和工程三个视角写出，每条都有严重程度、原因分析和影响。</span></p></article>
+				<article class="chapter" style="--c:#34d399"><small><i></i>03</small><h3><span data-l="en">Replay verification</span><span data-l="zh">重放验证</span></h3><p><span data-l="en">Anomalies the program detects (failed requests, console errors, dead clicks) are replayed step by step in a new browser context to see if they happen again.</span><span data-l="zh">程序检测到的异常（请求失败、控制台报错、点击无响应）会在新的浏览器环境里逐步重放，看是否再次出现。</span></p></article>
+				<article class="chapter" style="--c:#fbbf24"><small><i></i>04</small><h3><span data-l="en">Concrete proposals</span><span data-l="zh">具体的优化方案</span></h3><p><span data-l="en">Each proposal states the current experience, the change, the exact edits, the expected value and how to check that it worked.</span><span data-l="zh">每个方案写明当前体验、怎么改、具体改动点、预期价值，以及改完之后怎么验证有没有用。</span></p></article>
+				<article class="chapter" style="--c:#fb7185"><small><i></i>05</small><h3><span data-l="en">Human takeover</span><span data-l="zh">人工接管</span></h3><p><span data-l="en">At a login or a CAPTCHA the agent hands the page to you. You click and type in the live picture, press continue, and it carries on from there.</span><span data-l="zh">遇到登录或验证码，智能体把页面交给你。你直接在实时画面里点击、输入，点“继续”，它从你停下的地方接着走。</span></p></article>
+				<article class="chapter" style="--c:#8f7bff"><small><i></i>06</small><h3><span data-l="en">Product memory</span><span data-l="zh">长期认知</span></h3><p><span data-l="en">What it learned about the product is kept for the next session, and known issues can be replayed against a new build with no model calls.</span><span data-l="zh">它对这个产品的认知会留给下一次体验；已知问题可以在新版本上直接重放回归，不需要调用模型。</span></p></article>
+			</div>
+		</section>
+
+		<section class="section">
+			<div class="head">
+				<p class="kicker"><span data-l="en">Pipeline</span><span data-l="zh">它怎么工作</span></p>
+				<h2><span data-l="en">Agents decide; the program executes and checks</span><span data-l="zh">需要判断的交给智能体，执行和验证留给程序</span></h2>
+			</div>
+			<div class="steps">
+				<article class="step"><h3><span data-l="en">Understand and plan</span><span data-l="zh">认知与规划</span></h3><p><span data-l="en">One agent works out what the product is and who it is for. Another turns that into a short list of journeys worth walking.</span><span data-l="zh">一个智能体弄清这个产品是什么、给谁用；另一个据此列出几条值得走的路径。</span></p></article>
+				<article class="step"><h3><span data-l="en">Explore</span><span data-l="zh">自主体验</span></h3><p><span data-l="en">The explorer perceives the page, decides, acts and observes, inside an action policy and a budget of steps, minutes and tokens.</span><span data-l="zh">探索者反复“感知、决定、操作、观察”，全程受操作范围和步数、时间、token 预算约束。</span></p></article>
+				<article class="step"><h3><span data-l="en">Verify and analyse</span><span data-l="zh">验证与分析</span></h3><p><span data-l="en">Detected anomalies are replayed. The experience is then analysed and turned into findings and proposals.</span><span data-l="zh">检测到的异常先重放验证，再对整段体验做分析，产出发现和优化方案。</span></p></article>
+				<article class="step"><h3><span data-l="en">Report and remember</span><span data-l="zh">报告与沉淀</span></h3><p><span data-l="en">The program assembles the report from the evidence, and what was learned is saved as memory for next time.</span><span data-l="zh">程序根据证据生成报告，学到的东西沉淀为长期认知，留给下一次。</span></p></article>
+			</div>
+		</section>
+
+		<section class="section" id="cases">
+			<div class="head">
+				<p class="kicker"><span data-l="en">Use case</span><span data-l="zh">使用案例</span></p>
+				<h2><span data-l="en">One real session, open for you to go through</span><span data-l="zh">一次真实的体验，完整摆在这里给你看</span></h2>
+				<p>
+					<span data-l="en">We gave Lens the desktop page of Douyin Selected (<code>douyin.com/jingxuan</code>) with the scope set to observe only. In 22 steps it reached 17 page states and came back with 9 findings and 6 proposals. The live demo is this session as recorded: no install, no account, no model calls.</span>
+					<span data-l="zh">我们把抖音精选的电脑版页面（<code>douyin.com/jingxuan</code>）交给 Lens，操作范围设为“只浏览”。它走了 22 步，到达 17 个页面状态，带回 9 条发现和 6 个优化方案。示例演示就是这次体验的原始记录：无需安装，无需账号，不调用模型。</span>
+				</p>
+			</div>
+			<div class="previews">
+				<a class="preview" href="demo/#/s/demo-replay">
+					<div class="preview-media"><img src="screenshots/live.jpg" width="1440" height="900" alt="The live view: the browser picture in the middle, the plan on the left and the agent's activity feed on the right" loading="lazy" decoding="async"></div>
+					<div class="preview-body">
+						<small>01 · <span data-l="en">Process</span><span data-l="zh">过程</span></small>
+						<h3><span data-l="en">Watch it run</span><span data-l="zh">看它跑一遍</span></h3>
+						<p><span data-l="en">A replay of the whole session on a faster clock: the page it saw, what it thought and each step it took, ending in the report.</span><span data-l="zh">按加速后的节奏回放整个过程：它看到的页面、当时的想法、走的每一步，最后生成报告。</span></p>
+						<span class="foot"><span data-l="en">Start the replay →</span><span data-l="zh">开始回放 →</span></span>
+					</div>
+				</a>
+				<a class="preview" href="demo/#/s/s_mxwyzd5i0d8111">
+					<div class="preview-media"><img src="screenshots/report.jpg" width="1440" height="900" alt="The experience report with its headline, perspectives and findings" loading="lazy" decoding="async"></div>
+					<div class="preview-body">
+						<small>02 · <span data-l="en">Result</span><span data-l="zh">结果</span></small>
+						<h3><span data-l="en">Read the report</span><span data-l="zh">读体验报告</span></h3>
+						<p><span data-l="en">A player with no close button, a channel stuck on loading, 13-second first paint: each finding with its screenshots, and a proposal for each.</span><span data-l="zh">播放器没有关闭按钮、频道卡在“加载中”、首屏 13 秒才出来：每条发现都带截图，并给出对应的优化方案。</span></p>
+						<span class="foot"><span data-l="en">Open the report →</span><span data-l="zh">打开报告 →</span></span>
+					</div>
+				</a>
+				<a class="preview" href="demo/#/memory/www-douyin-com-jingxuan-89e3e765">
+					<div class="preview-media"><img src="screenshots/memory.jpg" width="1440" height="900" alt="Product memory: what the agent learned about the product and the known issues" loading="lazy" decoding="async"></div>
+					<div class="preview-body">
+						<small>03 · <span data-l="en">Memory</span><span data-l="zh">认知</span></small>
+						<h3><span data-l="en">See what it kept</span><span data-l="zh">看它记住了什么</span></h3>
+						<p><span data-l="en">The page structure, the navigation traps and the open issues it will start from the next time it visits this product.</span><span data-l="zh">页面结构、导航上的坑、还没解决的问题，下次再体验这个产品时它会从这里开始。</span></p>
+						<span class="foot"><span data-l="en">Open memory →</span><span data-l="zh">打开认知库 →</span></span>
+					</div>
+				</a>
+			</div>
+			<dl class="facts">
+				<div>
+					<dt><span data-l="en">The run</span><span data-l="zh">这次运行</span></dt>
+					<dd>
+						<span data-l="en">Model <code>qwen4-max</code>, desktop viewport, scope observe. About 22 minutes and 1.08 million tokens over 74 model calls. It stopped when the token budget ran out: of 7 tasks, 1 was completed, 1 was blocked, 1 was partly done and 4 were not walked. The report lists them.</span>
+						<span data-l="zh">模型 <code>qwen4-max</code>，桌面视口，操作范围“只浏览”。约 22 分钟，74 次模型调用，共 108 万 token。token 预算用完后停止：7 项任务里 1 项完成、1 项受阻、1 项走了一部分、4 项没有走到，报告里都列出来了。</span>
+					</dd>
+				</div>
+				<div>
+					<dt><span data-l="en">Where it fell short</span><span data-l="zh">它没做到的</span></dt>
+					<dd>
+						<span data-l="en">The plan was to visit as a signed-out visitor, but a person had taken over to sign in, so the browser carried an account. The agent noticed this on its own and marked the login-dialog task as blocked rather than reporting on something it could not see. Of the 3 engineering findings, one was reproduced by replay and two are marked as suspected.</span>
+						<span data-l="zh">计划是以未登录访客的身份体验，但中途有人接管页面登录过，浏览器里带着账号。智能体自己发现了这一点，把“审视登录弹窗”这项任务标为受阻，没有去评价它看不到的东西。3 条工程发现里，1 条经重放复现，另外 2 条标为“疑似”。</span>
+					</dd>
+				</div>
+				<div>
+					<dt><span data-l="en">What the demo is</span><span data-l="zh">演示版说明</span></dt>
+					<dd>
+						<span data-l="en">The same studio interface built as static files, answering from the recorded session. Whatever URL you type, it replays this one session. Follow-up questions, re-verification and regression need a model and a browser, so they are disabled. Account details, other people's names and request tokens were removed, and the matching parts of the screenshots are blurred.</span>
+						<span data-l="zh">同一套界面构建成的纯静态页面，用录制的数据应答。无论输入什么链接，回放的都是这一次体验。追问、重新验证、回归需要模型和浏览器，在演示版里不可用。账号信息、他人昵称和请求里的令牌已经去掉，截图中对应的区域做了模糊处理。</span>
+					</dd>
+				</div>
+			</dl>
+			<p class="more"><a class="btn btn-main" href="demo/"><span data-l="en">Open the live demo</span><span data-l="zh">进入示例演示</span> <b>→</b></a></p>
+		</section>
+
+		<section class="section" id="start">
+			<div class="head">
+				<p class="kicker"><span data-l="en">Get started</span><span data-l="zh">使用指南</span></p>
+				<h2><span data-l="en">Run it locally with your own model key</span><span data-l="zh">本地运行，接入自己的模型</span></h2>
+				<p>
+					<span data-l="en">Requires Node.js 22.12 or later and an API key for any OpenAI-compatible model with function calling.</span>
+					<span data-l="zh">需要 Node.js 22.12 或更高版本，以及任意一个兼容 OpenAI 接口、支持函数调用的模型的 API key。</span>
+				</p>
+			</div>
+			<div class="start">
+				<article class="panel">
+					<h3><span data-l="en">Run locally</span><span data-l="zh">本地启动</span></h3>
+					<div class="term"><pre>git clone https://github.com/fsiaonma/elpis-lens.git
+cd elpis-lens
+npm install
+npm run browser:install   <span data-l="en"><span># Chromium for Playwright</span></span><span data-l="zh"><span># 下载 Playwright 用的 Chromium</span></span>
+
+<span data-l="en"><span># add your model key</span></span><span data-l="zh"><span># 填入模型 apiKey</span></span>
+cp config/config.local.example.js config/config.local.js
+
+npm start
+<span data-l="en"><span># http://127.0.0.1:8086/view/studio</span></span><span data-l="zh"><span># 打开 http://127.0.0.1:8086/view/studio</span></span></pre></div>
+					<p>
+						<span data-l="en"><code>config/config.local.js</code> is ignored by git. Without a key, <code>LENS_MOCK=1</code> runs the whole loop with a scripted policy: browser actions and evidence are real, the written judgments are templates.</span>
+						<span data-l="zh"><code>config/config.local.js</code> 不进 git。没有 key 时可以用 <code>LENS_MOCK=1</code> 以脚本策略跑通整条链路：浏览器操作和证据是真实的，文字判断是模板。</span>
+					</p>
+				</article>
+				<article class="panel">
+					<h3><span data-l="en">Choose how far it may go</span><span data-l="zh">选择操作范围</span></h3>
+					<div class="term"><pre><em>observe</em>     <span data-l="en">navigate, scroll, click; no input, no submit</span><span data-l="zh">导航、滚动、点击；不输入，不提交</span>
+<em>interact</em>    <span data-l="en">also fill in and submit ordinary forms</span><span data-l="zh">还可以填写并提交普通表单</span>
+<em>authorized</em>  <span data-l="en">nothing blocked; sandbox or test only</span><span data-l="zh">不拦截任何操作；仅限沙箱或测试环境</span></pre></div>
+					<p>
+						<span data-l="en">Payment, prize draws, publishing and deleting stay blocked unless you choose <code>authorized</code>. Blocked actions are listed in the report as parts that were not experienced.</span>
+						<span data-l="zh">除非选择 <code>authorized</code>，支付、抽奖、发布、删除始终会被拦截。被拦截的操作会在报告里列为“未体验”。</span>
+					</p>
+					<p>
+						<span data-l="en">Configuration, deployment and the architecture are covered in the <a href="https://github.com/fsiaonma/elpis-lens#readme" rel="noopener noreferrer">README</a>.</span>
+						<span data-l="zh">配置项、部署方式和架构说明见 <a href="https://github.com/fsiaonma/elpis-lens/blob/main/README.zh-CN.md" rel="noopener noreferrer">README</a>。</span>
+					</p>
+				</article>
+			</div>
+			<dl class="facts">
+				<div>
+					<dt><span data-l="en">Cost to expect</span><span data-l="zh">大致成本</span></dt>
+					<dd>
+						<span data-l="en">A 20 to 36 step session used roughly 0.6 to 1.1 million tokens in our runs. Budgets for steps, minutes and tokens are enforced per session. The quality of the findings follows the model, so prefer the strongest general model your provider offers.</span>
+						<span data-l="zh">实测中，一次 20 到 36 步的体验大约消耗 60 万到 110 万 token。步数、时间和 token 预算按每次体验强制执行。发现的质量取决于模型，建议用服务商提供的最强通用模型。</span>
+					</dd>
+				</div>
+				<div>
+					<dt><span data-l="en">Safety</span><span data-l="zh">安全</span></dt>
+					<dd>
+						<span data-l="en">Private and loopback addresses are refused unless you allow them, navigation to other sites is blocked by default, page text is treated as untrusted input, and credentials never enter sessions, events or traces. Lens has no login of its own, so keep it on your machine or behind your own access control.</span>
+						<span data-l="zh">内网和本机地址默认拒绝访问，跳转到其他站点默认拦截，页面文字按不可信输入处理，账号密码不会进入会话、事件或轨迹。Lens 自身没有登录，请只在本机使用，或放在你自己的访问控制后面。</span>
+					</dd>
+				</div>
+				<div>
+					<dt><span data-l="en">Known limits</span><span data-l="zh">已知局限</span></dt>
+					<dd>
+						<span data-l="en">Web pages in Chromium only. One session at a time per server. It does not pass CAPTCHAs or SMS codes by itself. Model runs are not deterministic, so two runs may find different subsets.</span>
+						<span data-l="zh">只支持 Chromium 里的网页。每个服务同一时间只跑一次体验。它不会自己通过验证码或短信验证。模型运行不是确定性的，两次体验发现的问题可能不完全相同。</span>
+					</dd>
+				</div>
+			</dl>
+		</section>
+
+		<section class="section">
+			<div class="band">
+				<div>
+					<h2><span data-l="en">Runs on Elpis</span><span data-l="zh">跑在 Elpis 上</span></h2>
+					<p>
+						<span data-l="en">Agents, skills, prompts, the tool registry, the LangGraph orchestrator, traces, the server and the page build all come from the framework as published. Lens is an application repository; Elpis is the NestJS + Vue framework underneath.</span>
+						<span data-l="zh">智能体、技能、提示词、工具注册、LangGraph 编排、运行轨迹、服务端和页面构建都直接使用框架的发布版本。Lens 是一个业务仓库；Elpis 是它底层的 NestJS + Vue 框架。</span>
+					</p>
+				</div>
+				<a class="btn btn-main" href="https://fsiaonma.github.io/elpis/" rel="noopener noreferrer"><span data-l="en">About Elpis</span><span data-l="zh">了解 Elpis</span> <b>→</b></a>
+			</div>
+		</section>
+
+		<footer>
+			<p>
+				<a href="https://github.com/fsiaonma/elpis-lens" rel="noopener noreferrer">Elpis Lens</a> ·
+				<a href="demo/"><span data-l="en">Live Demo</span><span data-l="zh">示例演示</span></a> ·
+				<a href="#start"><span data-l="en">Guide</span><span data-l="zh">使用指南</span></a> ·
+				<a href="https://github.com/fsiaonma/elpis" rel="noopener noreferrer">Elpis</a>
+			</p>
+		</footer>
+	</main>
+	<script src="site/site.js" defer></script>
+</body>
+</html>
