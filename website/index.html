@@ -64,8 +64,8 @@
 				<p class="kicker"><span data-l="en">Why</span><span data-l="zh">为什么</span></p>
 				<h2><span data-l="en">A test tells you it still works. It does not tell you how it feels.</span><span data-l="zh">测试告诉你它还能用，没告诉你用起来怎么样。</span></h2>
 				<p>
-					<span data-l="en">A dialog with no way out, an error that only says "invalid input", a channel that stays on "loading" forever: these show up only when someone actually walks through the page. Lens does that walk, on every build if you like, and writes down what it saw.</span>
-					<span data-l="zh">关不掉的弹窗、只写着“输入有误”的报错、一直停在“加载中”的频道，这些要有人真的把页面走一遍才会发现。Lens 做的就是这一遍，每次构建都可以走，并把看到的记下来。</span>
+					<span data-l="en">A dialog with no way out, an error that only says "invalid input", a first screen that takes 13 seconds to appear: these show up only when someone actually walks through the page. Lens does that walk, on every build if you like, and writes down what it saw.</span>
+					<span data-l="zh">关不掉的弹窗、只写着“输入有误”的报错、等了 13 秒才出来的首屏，这些要有人真的把页面走一遍才会发现。Lens 做的就是这一遍，每次构建都可以走，并把看到的记下来。</span>
 				</p>
 			</div>
 			<div class="promises">
@@ -138,8 +138,8 @@
 				<p class="kicker"><span data-l="en">Use case</span><span data-l="zh">使用案例</span></p>
 				<h2><span data-l="en">One real session, open for you to go through</span><span data-l="zh">一次真实的体验，完整摆在这里给你看</span></h2>
 				<p>
-					<span data-l="en">We gave Lens the desktop page of Douyin Selected (<code>douyin.com/jingxuan</code>) with the scope set to observe only. In 22 steps it reached 17 page states and came back with 9 findings and 6 proposals. The live demo is this session as recorded: no install, no account, no model calls.</span>
-					<span data-l="zh">我们把抖音精选的电脑版页面（<code>douyin.com/jingxuan</code>）交给 Lens，操作范围设为“只浏览”。它走了 22 步，到达 17 个页面状态，带回 9 条发现和 6 个优化方案。示例演示就是这次体验的原始记录：无需安装，无需账号，不调用模型。</span>
+					<span data-l="en">We gave Lens the desktop site of Douyin (<code>douyin.com</code>) with the scope set to observe only. In 22 steps it reached 17 page states and came back with 9 findings and 6 proposals. The live demo is this session as recorded: no install, no account, no model calls.</span>
+					<span data-l="zh">我们把抖音的电脑版网页（<code>douyin.com</code>）交给 Lens，操作范围设为“只浏览”。它走了 22 步，到达 17 个页面状态，带回 9 条发现和 6 个优化方案。示例演示就是这次体验的原始记录：无需安装，无需账号，不调用模型。</span>
 				</p>
 			</div>
 			<div class="previews">
@@ -157,7 +157,7 @@
 					<div class="preview-body">
 						<small>02 · <span data-l="en">Result</span><span data-l="zh">结果</span></small>
 						<h3><span data-l="en">Read the report</span><span data-l="zh">读体验报告</span></h3>
-						<p><span data-l="en">A player with no close button, a channel stuck on loading, 13-second first paint: each finding with its screenshots, and a proposal for each.</span><span data-l="zh">播放器没有关闭按钮、频道卡在“加载中”、首屏 13 秒才出来：每条发现都带截图，并给出对应的优化方案。</span></p>
+						<p><span data-l="en">A player with no close button, a full-screen promo that cannot be dismissed, 13-second first paint: each finding with its screenshots, and a proposal for each.</span><span data-l="zh">播放器没有关闭按钮、全屏推广弹窗关不掉、首屏 13 秒才出来：每条发现都带截图，并给出对应的优化方案。</span></p>
 						<span class="foot"><span data-l="en">Open the report →</span><span data-l="zh">打开报告 →</span></span>
 					</div>
 				</a>
@@ -182,8 +182,8 @@
 				<div>
 					<dt><span data-l="en">Where it fell short</span><span data-l="zh">它没做到的</span></dt>
 					<dd>
-						<span data-l="en">The plan was to visit as a signed-out visitor, but a person had taken over to sign in, so the browser carried an account. The agent noticed this on its own and marked the login-dialog task as blocked rather than reporting on something it could not see. Of the 3 engineering findings, one was reproduced by replay and two are marked as suspected.</span>
-						<span data-l="zh">计划是以未登录访客的身份体验，但中途有人接管页面登录过，浏览器里带着账号。智能体自己发现了这一点，把“审视登录弹窗”这项任务标为受阻，没有去评价它看不到的东西。3 条工程发现里，1 条经重放复现，另外 2 条标为“疑似”。</span>
+						<span data-l="en">The plan was to visit as a signed-out visitor, but a person had taken over to sign in, so the browser carried an account. The agent noticed this on its own and marked the login-dialog task as blocked rather than reporting on something it could not see. Of the 3 engineering findings, one was reproduced by replay and two are marked as suspected. One judgment is wrong: on the last two steps the site showed a slider CAPTCHA inside an iframe, the page text only said "loading", and the agent reported the channel as stuck on loading (2 findings and 1 proposal) instead of handing the page over. The screenshots of steps 21 and 22 show what really happened.</span>
+						<span data-l="zh">计划是以未登录访客的身份体验，但中途有人接管页面登录过，浏览器里带着账号。智能体自己发现了这一点，把“审视登录弹窗”这项任务标为受阻，没有去评价它看不到的东西。3 条工程发现里，1 条经重放复现，另外 2 条标为“疑似”。还有一处判断是错的：最后两步站点在 iframe 里弹出了滑块验证，页面文字只有“加载中”，智能体没有把页面交给人，而是把它报成了“频道卡在加载中”（2 条发现和 1 个方案）。第 21、22 步的截图里能看到真实情况。</span>
 					</dd>
 				</div>
 				<div>

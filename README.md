@@ -35,7 +35,7 @@
 
 ![Live view: the agent is using the page](docs/assets/screens/live.png)
 
-<sub>A real session on the bundled demo page. The device in the centre is the live browser picture.</sub>
+<sub>A real session on the desktop page of Douyin Selected, the same one you can open in the <a href="https://fsiaonma.github.io/elpis-lens/demo/">live demo</a>. The frame in the centre is the live browser picture.</sub>
 
 ## Overview
 
@@ -52,6 +52,8 @@ When it is done you have:
 ### See a real session
 
 The [live demo](https://fsiaonma.github.io/elpis-lens/demo/) is the Studio built as static files, answering from one recorded session on the desktop page of Douyin Selected (22 steps, 9 findings, 6 proposals, `qwen4-max`). You can [replay the run](https://fsiaonma.github.io/elpis-lens/demo/#/s/demo-replay) on a faster clock or [read its report](https://fsiaonma.github.io/elpis-lens/demo/#/s/s_mxwyzd5i0d8111). It makes no model calls; follow-up questions, re-verification and regression are disabled there. Account details were removed from the recording and the matching parts of the screenshots are blurred.
+
+The recording is shown as it came out, including one wrong judgment: on the last two steps the site showed a slider CAPTCHA inside an iframe, and the agent reported the channel as "stuck on loading" instead of handing the page over.
 
 ### Why not a test suite
 
@@ -293,19 +295,21 @@ These are the runs behind the screenshots, not benchmarks.
 
 - **Bundled demo page with seeded defects** (`fixtures/carnival`, scope *interact*, `deepseek-chat`, 35 steps): all 7 seeded engineering defects were detected and filed, 6 of them reproduced by replay; both seeded experience problems were reported. Score it yourself with `npm run eval:fixture`.
 - **A public event page** (`githubuniverse.com`, scope *observe*, desktop, 20 steps): completed with 16 findings and 6 proposals, including a login wall on the way to the recordings that the landing page does not mention. One navigation leaving the site was blocked and listed as a boundary.
+- **A public video site** (`douyin.com/jingxuan`, scope *observe*, desktop, `qwen4-max`, 22 steps): 9 findings and 6 proposals; a person took over once to sign in. The token budget ran out with 4 of 7 tasks not walked, and one of three engineering findings was reproduced by replay. This is the session in the live demo.
 - **Regression**: against the demo page's fixed build (`?fixed=1`), the issues fixed there came back "not observed", the others "still present", with 0 model calls.
 
 ![Public page](docs/assets/screens/replay-public-page.png)
 
 Model runs are not deterministic; a different model or run will word things differently and may find a different subset.
 
-**Cost to expect:** in these runs a 20–36 step session used roughly 0.6–0.8 million tokens and 4–5 minutes. Budgets for steps, minutes and tokens are enforced per session.
+**Cost to expect:** in these runs a 20–36 step session used roughly 0.6–1.1 million tokens. The fixture and event-page runs took 4–5 minutes; the Douyin run took about 22 minutes, part of it waiting for the sign-in. Budgets for steps, minutes and tokens are enforced per session.
 
 ## Limits today
 
 - Web pages only, Chromium only. No real devices, no in-app webviews.
 - Without a vision model, judgments come from page structure, text and layout checks, not from how the page looks. The report states this.
 - The agent does not pass CAPTCHAs, SMS codes or third-party login by itself; it [hands the page to you](#logins-and-verification-you-take-over). With nobody watching, those parts are skipped and reported as not experienced.
+- Verification pages are recognised from the page title and text. A CAPTCHA inside a cross-origin iframe is not detected yet, so the agent may misread it (see the live demo, steps 21–22).
 - One session at a time per server.
 - Findings are an agent's judgment, not user data. Proposals carry expected value, not measured results.
 - Token use is high (see above); the explorer re-reads the page every step.

@@ -9,6 +9,13 @@
 module.exports = {
   sessionId: 's_mxwyzd5i0d8111',
 
+  /**
+   * The address the demo presents as the one that was entered (launch form, session
+   * header, memory). The run was started on https://www.douyin.com/jingxuan, the page
+   * the site root lands on; the URLs of the recorded steps are left as they were.
+   */
+  entryUrl: 'https://www.douyin.com/',
+
   /** Query parameters that are part of the page identity and safe to keep. */
   keepQuery: ['modal_id', 'recommend', 'showTab', 'from_tab_name'],
 
@@ -29,7 +36,8 @@ module.exports = {
   /** Screenshot regions to blur, as [x, y, width, height] in page pixels. */
   blur: [
     // the signed-in avatar in the top bar
-    { files: /^(?!st1\.jpg$|st7\.jpg$).*/, rects: [[1224, 6, 44, 44]] },
+    // (absent on the signed-out first screen, the blank page and the full-screen player)
+    { files: /^(?!(st1|st7|st10|st2|st3|st3_before|st4|st5|st6|st6_before|st9|rp1_2|rp2_2|rp3_2)\.jpg$).*/, rects: [[1224, 6, 44, 44]] },
     // profile page: account header and the private "liked" list
     { files: /^(st12|st13_before|st13|st14)\.jpg$/, rects: [[180, 66, 780, 178], [180, 340, 1090, 460]] },
     // the promo dialog on top of the profile page stays readable

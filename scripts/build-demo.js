@@ -120,6 +120,10 @@ async function snapshot() {
     .map((line) => JSON.parse(line));
   const memoryFile = path.join(root, 'data/memory', `${session.productKey}.json`);
   const memory = fs.existsSync(memoryFile) ? JSON.parse(fs.readFileSync(memoryFile, 'utf8')) : null;
+  if (config.entryUrl) {
+    session.input.url = config.entryUrl;
+    if (memory) memory.url = config.entryUrl;
+  }
 
   fs.mkdirSync(dataDir, { recursive: true });
   fs.writeFileSync(path.join(dataDir, 'session.json'), `${JSON.stringify(clean(session))}\n`);
