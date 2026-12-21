@@ -1,7 +1,7 @@
 <template>
   <div class="lens" :class="{ 'is-calm': reducedMotion, 'is-fixed': route.name === 'session' }">
     <header class="topbar">
-      <a class="topbar__brand" href="#/" :aria-label="t('回到首页', 'Home')">
+      <a class="topbar__brand" :href="brandHref" :title="brandLabel" :aria-label="brandLabel">
         <BrandMark :size="26" />
         <span>Elpis Lens <small>{{ t('体验之镜', 'Experience Studio') }}</small></span>
       </a>
@@ -28,7 +28,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import BrandMark from './components/BrandMark.vue';
 import LaunchView from './components/LaunchView.vue';
 import MemoryView from './components/MemoryView.vue';
@@ -40,6 +40,12 @@ import './styles/studio.less';
 const config = ref(null);
 const configError = ref('');
 const route = reactive({ name: 'launch', id: '' });
+
+// In the online demo the brand links to the website home, one level up from <site>/demo/.
+// A local studio has no website of its own, so there the brand goes to the launch page.
+const inDemo = computed(() => Boolean(config.value?.demo));
+const brandHref = computed(() => (inDemo.value ? '../' : '#/'));
+const brandLabel = computed(() => (inDemo.value ? t('回到官网首页', 'Back to the website') : t('回到首页', 'Home')));
 
 function readRoute() {
   const hash = location.hash.replace(/^#\/?/, '');
