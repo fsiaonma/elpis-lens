@@ -30,7 +30,7 @@
     "build:demo": "node ./scripts/build-demo.js"
   },
   "dependencies": {
-    "@fsiaonma/elpis": "^2.1.6",
+    "@fsiaonma/elpis": "2.2.0",
     "playwright": "^1.49.0",
     "typescript": "^6.0.3"
   },
