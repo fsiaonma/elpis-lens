@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elpis Lens · 遮蔽浏览记录中的凭据 · Elpis 3.0.0</title>
+  <style>
+    *{box-sizing:border-box}
+    body{--accent:#4ee0db;margin:0;color:#eef4ff;background:radial-gradient(ellipse at 92% 0%,#1a2b43,transparent 46%),#09101b;font:16px/1.65 system-ui,sans-serif}
+    main{width:min(90%,1000px);margin:auto;padding:28px 0 60px;overflow-wrap:anywhere}
+    nav,footer{display:flex;gap:12px 26px;align-items:center;flex-wrap:wrap}
+    nav{justify-content:space-between;border-bottom:1px solid #ffffff26;padding-bottom:20px}
+    nav a:first-child{color:white;font-weight:700;font-size:18px}
+    a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+    a:focus-visible{outline:3px solid white;outline-offset:4px}
+    h1{font-size:clamp(30px,5vw,64px);line-height:1.12;letter-spacing:-.04em;margin:12px 0}
+    h2{font-size:18px;margin:0;color:var(--accent)}
+    h1 small{font-size:.52em;display:block;color:#c4d5eb;letter-spacing:-.02em;line-height:1.4;margin-top:10px}
+    .key{font:15px ui-monospace,monospace;color:var(--accent);margin:54px 0 18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;margin:32px 0}
+    section,pre{padding:clamp(16px,3vw,26px);background:#101d2f;border-radius:14px;border:1px solid #ffffff21}
+    p{margin:14px 0 0}
+    [lang=en]:is(p,span){color:#b9cbe1}
+    pre{white-space:pre-wrap;font:14px/1.8 ui-monospace,monospace;color:#c4e0ff}
+    footer{border-top:1px solid #ffffff26;padding-top:28px;margin-top:34px}
+  </style>
+</head>
+<body><main>
+  <nav><a href="../index.html">← Elpis Lens</a><a href="../demo/#/s/demo-replay">打开示例 · Open example ↗</a></nav>
+  <div class="key">Elpis 3.0.0 &nbsp; / &nbsp; lens.redact</div>
+  <h1>遮蔽浏览记录中的凭据<small lang="en">Redact credentials from browser logs</small></h1>
+  <p>浏览会话 → 脱敏规则 → 记录摘要<br><span lang="en">Browser session → redaction → log summary</span></p>
+  <div class="grid">
+    <section><h2>01 &nbsp; 合成输入 · Input</h2><p>一行模拟日志包含 token、测试用户名和普通页码。</p><p lang="en">A simulated log line contains a token, a sample username and a page number.</p></section>
+    <section><h2>02 &nbsp; 业务规则 · Rule</h2><p>日志中已知敏感值和链接的 token 应被遮蔽，保留普通参数以便复核。只覆盖已知模式。</p><p lang="en">Mask known secrets and token values while keeping non-sensitive parameters. Coverage is pattern-based.</p></section>
+  </div>
+  <h2>03 &nbsp; 预期字段 · Expected fields</h2>
+  <pre>{
+  "text": "GET /demo?token=***&amp;page=2 user=***"
+}</pre>
+  <h2>04 &nbsp; 本地复验 · Run locally</h2>
+  <p>在仓库根目录使用 Node.js 22.12+。固定模型回放拒绝、错误回答和修复。静态页面不连接业务后端。</p>
+  <p lang="en">Use Node.js 22.12+ at the repository root. A fixed model replays denial, an incorrect answer and a correction. This page runs no backend.</p>
+  <pre>npm ci --ignore-scripts
+npm run build:modules
+npm run verify:impact
+npm run verify:business</pre>
+  <footer>
+    <a href="https://github.com/fsiaonma/elpis-lens/blob/main/app/lens/security/redact.ts">redactText ↗</a>
+    <a href="https://github.com/fsiaonma/elpis-lens/blob/main/sdd/elpis-3/business.md">规则 · Rules</a>
+    <a href="https://github.com/fsiaonma/elpis-lens/blob/main/scripts/business/replay.cjs">回放 · Replay</a>
+    <a href="https://fsiaonma.github.io/elpis/harness-lab/">Elpis Harness</a>
+  </footer>
+</main></body></html>
