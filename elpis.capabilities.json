@@ -1,0 +1,45 @@
+[
+  {
+    "id": "lens.redact",
+    "purpose": "遮蔽浏览记录中的凭据",
+    "contract": "{ target: \"session-01\" } → { text }",
+    "implementation": "app/lens/security/redact.ts#redactText",
+    "entries": [
+      "app/lens/browser/session.ts"
+    ],
+    "skills": [
+      "check-lens"
+    ],
+    "rules": "sdd/elpis-3/business.md",
+    "evidence": "sdd/elpis-3/business.md#decision",
+    "verify": "scripts/business/check.cjs",
+    "analysis": {
+      "sources": [
+        "app/lens",
+        "app/modules",
+        "app/agents",
+        "app/prompts",
+        "app/skills",
+        "app/llm",
+        "scripts/fixture"
+      ],
+      "knowledge": [
+        {
+          "category": "business_rule",
+          "title": "遮蔽浏览记录中的凭据",
+          "quote": "日志中已知敏感值和链接的 token 应被遮蔽，保留普通参数以便复核"
+        },
+        {
+          "category": "decision",
+          "title": "限定验收输入",
+          "quote": "只选择 session-01"
+        },
+        {
+          "category": "business_scenario",
+          "title": "对照业务字段",
+          "quote": "assert.deepEqual(actual, expected)"
+        }
+      ]
+    }
+  }
+]

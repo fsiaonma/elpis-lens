@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-41E0D6" alt="MIT 许可证" /></a>
   <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.12-8F7BFF" alt="Node.js 22.12 及以上" />
-  <a href="https://github.com/fsiaonma/elpis"><img src="https://img.shields.io/badge/built%20on-Elpis%202.x-41E0D6" alt="基于 Elpis 2.x" /></a>
+  <a href="https://github.com/fsiaonma/elpis"><img src="https://img.shields.io/badge/built%20on-Elpis%203.0.0-41E0D6" alt="基于 Elpis 3.0.0" /></a>
   <img src="https://img.shields.io/badge/browser-Playwright%20%C2%B7%20Chromium-8F7BFF" alt="Playwright 与 Chromium" />
 </p>
 
@@ -36,6 +36,23 @@
 ![实时画面：智能体正在使用页面](docs/assets/screens/live.png)
 
 <sub>在抖音精选电脑版页面上的一次真实体验，也就是<a href="https://fsiaonma.github.io/elpis-lens/demo/">示例演示</a>里的那一次。中间是浏览器的实时画面。</sub>
+
+## Elpis 3.0.0 · 遮蔽浏览记录中的凭据
+
+浏览会话 → 脱敏规则 → 记录摘要
+
+一行模拟日志包含 token、测试用户名和普通页码。日志中已知敏感值和链接的 token 应被遮蔽，保留普通参数以便复核。只覆盖已知模式。
+
+[`lens.redact`](https://fsiaonma.github.io/elpis-lens/site/business.html) · [业务依据](sdd/elpis-3/business.md) · [业务实现](app/lens/security/redact.ts) · [运行回放](scripts/business/replay.cjs)
+
+在本仓库根目录使用 Node.js 22.12+ 和 `@fsiaonma/elpis@3.0.0`。合成数据与固定模型用于验证授权拒绝和回答修复。生产授权和模型质量需要另行验证。
+
+```sh
+npm ci --ignore-scripts
+npm run build:modules
+npm run verify:impact
+npm run verify:business
+```
 
 ## 概览
 
@@ -254,13 +271,13 @@ flowchart TD
 
 ### 基于 Elpis
 
-Lens 是一个普通的 [Elpis](https://github.com/fsiaonma/elpis) 应用，按已发布的框架（`@fsiaonma/elpis` 2.x）原样使用：
+Lens 是一个普通的 [Elpis](https://github.com/fsiaonma/elpis) 应用，按已发布的框架（`@fsiaonma/elpis` 3.0.0）原样使用：
 
 - **Agent** 在 `app/agents/*.agent.ts`，**Skill** 在 `app/skills/*.skill.ts`，**Prompt** 在 `app/prompts/`，按 Elpis 的约定自动发现。
 - **Tool**：浏览器工具通过 `ToolRegistryService` 注册。
 - **运行时**：每次 Agent 运行都走 Elpis 的 LangGraph 编排器，使用它的迭代上限、护栏和线程记忆（用于追问）。
 - **模型**：Elpis 的 `openai-compatible` provider；离线策略是一个自定义的 `LlmProvider`。
-- **Trace**：每次运行在 `data/trace/` 写一份 Elpis trace 文件，可以在 Studio 的 Trace 抽屉里查看，也可以被 `elpis-observe` 导入。
+- **Trace**：每次运行在 `data/trace/` 写一份 Elpis trace 文件，可以在 Studio 的 Trace 抽屉里查看。
 - **服务端与前端**：Elpis 的 NestJS 控制器和 Vite/Vue 页面构建。
 
 与生态其他部分的对接点，按目前的真实程度：
@@ -268,7 +285,7 @@ Lens 是一个普通的 [Elpis](https://github.com/fsiaonma/elpis) 应用，按�
 | | 状态 |
 |---|---|
 | Observe | 每次运行都写 Elpis 格式的 trace 文件。没有直接推送。 |
-| Eval | `npm run eval:fixture` 按 `fixtures/carnival/defects.json` 给一次体验打分（检测到 / 已提交 / 已复现）。尚未接入 `elpis-eval`。 |
+| Eval | `npm run eval:fixture` 按 `fixtures/carnival/defects.json` 给一次体验打分（检测到 / 已提交 / 已复现）。 |
 | Sandbox | 未接入。目前的隔离是每次体验、每次重放使用全新的浏览器上下文，加上上面的各项防护。 |
 | RAG / Context | 未使用。产品认知是按产品保存的普通 JSON。 |
 
@@ -319,7 +336,7 @@ docs, sdd                             架构、部署、spec / plan / tasks
 - 降低每步的 token 消耗（页面差异、更紧凑的上下文）。
 - 活动页之外的更多页面类型：多步骤应用、登录后的产品。
 - 配置视觉模型后，把视觉检查作为一等信号。
-- 直接接入 `elpis-eval`、`elpis-observe` 和沙箱运行时。
+- 扩大 Elpis Observe 和 Eval 的会话覆盖范围。
 - WebKit / Firefox 和设备配置。
 - 定时运行与版本间对比。
 

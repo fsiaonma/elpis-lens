@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-41E0D6" alt="MIT license" /></a>
   <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.12-8F7BFF" alt="Node.js 22.12 or later" />
-  <a href="https://github.com/fsiaonma/elpis"><img src="https://img.shields.io/badge/built%20on-Elpis%202.x-41E0D6" alt="Built on Elpis 2.x" /></a>
+  <a href="https://github.com/fsiaonma/elpis"><img src="https://img.shields.io/badge/built%20on-Elpis%203.0.0-41E0D6" alt="Built on Elpis 3.0.0" /></a>
   <img src="https://img.shields.io/badge/browser-Playwright%20%C2%B7%20Chromium-8F7BFF" alt="Playwright and Chromium" />
 </p>
 
@@ -36,6 +36,23 @@
 ![Live view: the agent is using the page](docs/assets/screens/live.png)
 
 <sub>A real session on the desktop page of Douyin Selected, the same one you can open in the <a href="https://fsiaonma.github.io/elpis-lens/demo/">live demo</a>. The frame in the centre is the live browser picture.</sub>
+
+## Elpis 3.0.0 · Redact credentials from browser logs
+
+Browser session → redaction → log summary
+
+A simulated log line contains a token, a sample username and a page number. Mask known secrets and token values while keeping non-sensitive parameters. Coverage is pattern-based.
+
+[`lens.redact`](https://fsiaonma.github.io/elpis-lens/site/business.html) · [Rules](sdd/elpis-3/business.md) · [Implementation](app/lens/security/redact.ts) · [Replay](scripts/business/replay.cjs)
+
+From the repository root with Node.js 22.12+ and `@fsiaonma/elpis@3.0.0`, run the following checks. The replay uses synthetic data and a fixed model. It covers denial and answer correction. Production access and model quality need separate verification.
+
+```sh
+npm ci --ignore-scripts
+npm run build:modules
+npm run verify:impact
+npm run verify:business
+```
 
 ## Overview
 
@@ -254,13 +271,13 @@ More detail in [`docs/architecture.md`](docs/architecture.md).
 
 ### Built on Elpis
 
-Lens is an ordinary [Elpis](https://github.com/fsiaonma/elpis) application and uses the framework as published (`@fsiaonma/elpis` 2.x):
+Lens is an ordinary [Elpis](https://github.com/fsiaonma/elpis) application and uses the framework as published (`@fsiaonma/elpis` 3.0.0):
 
 - **Agents** in `app/agents/*.agent.ts`, **skills** in `app/skills/*.skill.ts`, **prompts** in `app/prompts/`, discovered by Elpis conventions.
 - **Tools**: the browser tools are registered through `ToolRegistryService`.
 - **Runtime**: every agent run goes through Elpis' LangGraph orchestrator, with its iteration limit, guardrail and thread memory (used for follow-up questions).
 - **Model**: Elpis' `openai-compatible` provider; the offline policy is a custom `LlmProvider`.
-- **Trace**: each run writes an Elpis trace file into `data/trace/`, viewable in the Studio's Trace drawer and importable by `elpis-observe`.
+- **Trace**: each run writes an Elpis trace file into `data/trace/`, viewable in the Studio's Trace drawer.
 - **Server and front end**: Elpis' NestJS controllers and Vite/Vue page build.
 
 Integration with the rest of the ecosystem, at its current level:
@@ -268,7 +285,7 @@ Integration with the rest of the ecosystem, at its current level:
 | | Status |
 |---|---|
 | Observe | Trace files in Elpis' format are written for every run. No direct push. |
-| Eval | `npm run eval:fixture` scores a session against `fixtures/carnival/defects.json` (detected / filed / reproduced). Not wired to `elpis-eval` yet. |
+| Eval | `npm run eval:fixture` scores a session against `fixtures/carnival/defects.json` (detected / filed / reproduced). |
 | Sandbox | Not integrated. Isolation today is a fresh browser context per session and per replay, plus the guards above. |
 | RAG / Context | Not used. Product memory is plain JSON per product. |
 
@@ -319,7 +336,7 @@ Model runs are not deterministic; a different model or run will word things diff
 - Lower token use per step (page diffing, tighter context).
 - More page types beyond activity pages: multi-step apps, logged-in products.
 - Vision checks as a first-class signal when a vision model is configured.
-- Direct integration with `elpis-eval`, `elpis-observe` and a sandbox runtime.
+- Extend the Elpis Observe and Eval checks to more sessions.
 - WebKit / Firefox and device profiles.
 - Scheduled runs and build-to-build comparison.
 

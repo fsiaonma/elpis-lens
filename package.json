@@ -9,7 +9,15 @@
     "type": "git",
     "url": "git+https://github.com/fsiaonma/elpis-lens.git"
   },
-  "keywords": ["elpis", "agent", "playwright", "product-experience", "ux", "testing", "browser-agent"],
+  "keywords": [
+    "elpis",
+    "agent",
+    "playwright",
+    "product-experience",
+    "ux",
+    "testing",
+    "browser-agent"
+  ],
   "engines": {
     "node": ">=22.12"
   },
@@ -27,10 +35,13 @@
     "eval:fixture": "node ./scripts/eval-fixture.js",
     "job:experience": "node ./scripts/run-experience.js",
     "brand:build": "node ./scripts/build-brand.js",
-    "build:demo": "node ./scripts/build-demo.js"
+    "build:demo": "node ./scripts/build-demo.js",
+    "verify:elpis": "node scripts/verify-elpis.cjs",
+    "verify:impact": "node scripts/check-impact.cjs",
+    "verify:business": "node scripts/business/check.cjs && node scripts/business/replay.cjs"
   },
   "dependencies": {
-    "@fsiaonma/elpis": "2.2.0",
+    "@fsiaonma/elpis": "3.0.0",
     "playwright": "^1.49.0",
     "typescript": "^6.0.3"
   },

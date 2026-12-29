@@ -67,7 +67,7 @@ describe('end to end against the fixture page (offline scripted policy)', { skip
   before(async () => {
     dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lens-e2e-'));
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { createFixtureServer } = require(path.join(ROOT, 'scripts/serve-fixture.js')) as { createFixtureServer: () => { server: Server; calls: typeof fixtureCalls } };
+    const { createFixtureServer } = require('../../../scripts/fixture/server.js') as { createFixtureServer: () => { server: Server; calls: typeof fixtureCalls } };
     const created = createFixtureServer();
     fixture = created.server;
     fixtureCalls = created.calls;
