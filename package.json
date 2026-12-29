@@ -36,7 +36,8 @@
     "job:experience": "node ./scripts/run-experience.js",
     "brand:build": "node ./scripts/build-brand.js",
     "build:demo": "node ./scripts/build-demo.js",
-    "verify:elpis": "node scripts/verify-elpis.cjs"
+    "verify:elpis": "node scripts/verify-elpis.cjs",
+    "verify:business": "node scripts/business/check.cjs"
   },
   "dependencies": {
     "@fsiaonma/elpis": "3.0.0",

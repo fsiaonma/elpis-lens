@@ -1,0 +1,17 @@
+[
+  {
+    "id": "lens.redact",
+    "purpose": "遮蔽浏览记录中的凭据",
+    "contract": "{ target: \"session-01\" } → { text }",
+    "implementation": "app/lens/security/redact.ts#redactText",
+    "entries": [
+      "app/lens/browser/session.ts"
+    ],
+    "skills": [
+      "check-lens"
+    ],
+    "rules": "sdd/elpis-3/business.md",
+    "evidence": "sdd/elpis-3/business.md#decision",
+    "verify": "scripts/business/check.cjs"
+  }
+]

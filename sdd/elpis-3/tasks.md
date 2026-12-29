@@ -7,3 +7,7 @@
 ## APP-11
 
 原锁 2.2.0 下 node scripts/verify-elpis.cjs 如期拒绝。更新清单和锁，npm ci --ignore-scripts、node scripts/verify-elpis.cjs、npm run build、npm run test 通过。2 张模板，真实 Chromium 本地页面和模拟策略等 42/42 通过。node scripts/check-trace.cjs 核对本会话读取及越界 runId 零读取。未访问真实目标或付费模型。
+
+## APP-12
+
+原 CLI 均报 MANIFEST_NOT_FOUND。用应用内 elpis capability list、show、verify 逐项核对实现、规则、证据、验收引用。npm run verify:business 对合成输入实调业务函数并检查反例，通过。尚未验证运行时注册。
