@@ -1,8 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { ConfigService, LangGraphOrchestratorService } from '@fsiaonma/elpis/nest';
-import { createRequire } from 'module';
-import * as path from 'path';
+import { ConfigService, LangGraphOrchestratorService, TraceService } from '@fsiaonma/elpis/nest';
 import type {
   ActionScope,
   ActivityEvent,
@@ -28,12 +26,6 @@ import { assertUrlAllowed, UrlGuardError } from '../../lens/security/url-guard';
 import { clampBudget, configureSettings, L, settings } from '../../lens/settings';
 import { resolveSourceRoot, SourceAccessError } from '../../lens/source/source';
 import { browserStateStore, memoryStore, newId, productKeyOf, secretStore, sessionStore } from '../../lens/store/stores';
-
-/** 框架没有公开导出 TraceService，从 dist 取（与生态里其他应用的做法一致） */
-const runtimeRequire = createRequire(__filename);
-function traceServiceClass(): unknown {
-  return runtimeRequire(path.resolve(process.cwd(), 'node_modules/@fsiaonma/elpis/dist/ai/trace/trace.service')).TraceService;
-}
 
 export class LensError extends Error {
   constructor(
@@ -368,7 +360,7 @@ export class LensService implements OnModuleInit, AgentRunner {
     const session = this.getSession(sessionId);
     // 只能读这次会话自己的运行记录
     if (!session.runs.some((run) => run.runId === runId)) return null;
-    const trace = this.moduleRef.get(traceServiceClass() as never, { strict: false }) as { load(id: string): Promise<unknown> };
+    const trace = this.moduleRef.get(TraceService, { strict: false }) as { load(id: string): Promise<unknown> };
     return trace.load(runId);
   }
 
