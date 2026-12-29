@@ -38,7 +38,7 @@
     "build:demo": "node ./scripts/build-demo.js",
     "verify:elpis": "node scripts/verify-elpis.cjs",
     "verify:impact": "node scripts/check-impact.cjs",
-    "verify:business": "node scripts/business/check.cjs"
+    "verify:business": "node scripts/business/check.cjs && node scripts/business/replay.cjs"
   },
   "dependencies": {
     "@fsiaonma/elpis": "3.0.0",
